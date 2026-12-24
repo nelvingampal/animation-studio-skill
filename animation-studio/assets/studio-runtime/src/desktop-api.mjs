@@ -1,3 +1,4 @@
+import {contentApi} from './content-api.mjs';
 import {productionApi} from './production.mjs';
 import {readdir,readFile,stat} from 'node:fs/promises';
 import path from 'node:path';
@@ -74,6 +75,12 @@ export function createDesktopApi(root,version){
     if(!route.startsWith('/api/'))return false;
     const host=req.headers.host||'';
     if(!/^(127\.0\.0\.1|localhost)(:\d+)?$/.test(host)){json(res,403,{error:'Local host required.'});return true;}
+    if(route.startsWith('/api/content/')){
+      if(req.headers.origin&&req.headers.origin!=='http://'+host){json(res,403,{error:'Local origin required.'});return true;}
+      try{json(res,200,await contentApi(req,route,root));}
+      catch(e){json(res,400,{error:e.message});}
+      return true;
+    }
     if(/^\/api\/stories(?:\/[^/]+)?$/.test(route)){
       if(req.headers.origin && req.headers.origin!=='http://'+host){
         json(res,403,{error:'Open Animation Studio on this computer.'});

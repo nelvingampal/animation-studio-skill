@@ -1,3 +1,4 @@
+import {soundDesk} from './transfer.js';
 import {styles} from './catalog.js';
 import {controls} from './storyboard.mjs';
 import {connect} from './workspace.js';
@@ -133,6 +134,7 @@ function attach(kind,title,info,symbol){
       if(kind==='voice')break;
     }
     tracks.set(kind,current);
+    form.dispatchEvent(new Event('input',{bubbles:true}));
     refresh();
   }
   input.onchange=()=>{accept([...input.files]);input.value='';};
@@ -151,17 +153,18 @@ function attach(kind,title,info,symbol){
   area.ondragover=e=>{e.preventDefault();area.classList.add('drag');};
   area.ondragleave=()=>area.classList.remove('drag');
   area.ondrop=e=>{e.preventDefault();area.classList.remove('drag');accept([...e.dataTransfer.files]);};
-  remove.onclick=()=>{tracks.delete(kind);refresh();};
+  remove.onclick=()=>{tracks.delete(kind);refresh();form.dispatchEvent(new Event('input',{bubbles:true}));};
 }
 attach('voice','Narration / final mix','Upload or drop your voice recording','mic');
-attach('sfx','Sound effects','Multiple files','sfx');
-attach('music','Music','Optional tracks','music');
+attach('sfx','Your SFX','Optional extra clips','sfx');
+attach('music','Your music','Upload your own tracks','music');
 form.oninput=form.onchange=update;
 get('scriptFile').onchange=async e=>{
   const file=e.target.files[0];
   if(!file)return;
   if(file.size>120000)return fail(Error('Use a shorter text file.'));
   script.value=await file.text();
+  script.dispatchEvent(new Event('input',{bubbles:true}));
   e.target.value='';
   update();
 };
@@ -178,10 +181,12 @@ get('sample').onclick=()=>{
   get('minutes').value=0;
   get('seconds').value=6;
   update();
+  script.dispatchEvent(new Event('input',{bubbles:true}));
   script.focus();
 };
 update();
 
+const addSound=soundDesk(form,tracks,update);
 const workspace=connect(get,form);
 form.onsubmit=async e=>{
   e.preventDefault();
@@ -190,7 +195,6 @@ form.onsubmit=async e=>{
   body.set('target',String(update()));
   for(const [kind,files] of tracks)for(const {file} of files)body.append(kind,file);
   issue.hidden=true;
-  get('produce').disabled=true;
-  try{await workspace.submit(body);}
+  try{addSound(body);get('produce').disabled=true;await workspace.submit(body);}
   catch(err){fail(err);update();}
 };

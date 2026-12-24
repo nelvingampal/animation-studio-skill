@@ -9,6 +9,12 @@ description: Start a cartoon project with an interactive style and duration menu
 
 When the user requests the browser app or wants to watch character design, editing or rendering, resolve the installed studio and run `node scripts/start-local.mjs --no-browser` from it. Share its local start URL. The page accepts a script plus optional supplied narration, music and effects and runs the complete local production when Start production is pressed. No copy-to-chat step is necessary. The planner uses timed phrase and keyword matching with the local styles and sets. For a request to direct a bespoke story yourself, use the agent workflow below. Keep any user-supplied files local. User projects and outputs are excluded from portable archives.
 
+## Content Studio and sound choices
+
+For creating or revising a story, open /src/content.html on the running local studio. The included AI Content Studio v34 workflow lives in .agents/skills/ai-content-studio/SKILL.md under the runtime. Use Quick Mode for a topic or Full Mode for guided setup. AI writing uses a signed-in Codex CLI on explicit requests. The manual editor, saved drafts and example work offline. Finalize & animate transfers the selected episode with timecodes and available scene hints. Keep post copy out of spoken lines. Review each cut up to five minutes.
+
+Use only the creator's own music files. Smart SFX places short AI-generated clips from a 12-effect local bank using narration and scene cues. Preview and mute matches or add custom cues. Manual uses placed cues and user effects. Off skips separate effects, including uploads, while keeping supplied music and voice. For a finished mix choose Off to avoid doubling. Follow the user's choice. For agent-authored plans, use supplied files or included nonmusical effects when requested and check the resulting audio.
+
 ## Start here on invocation
 
 When the user selects this skill, sends Start, /animation-studio, Simulan, or asks for a new cartoon, immediately open the initial choices in chat. A bare invocation is enough. This takes priority over the default settings and file intake below. Skip this setup for installation checks, existing-project tasks, or fully delegated jobs.

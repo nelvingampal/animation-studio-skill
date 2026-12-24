@@ -1,12 +1,12 @@
 {
   "name": "codex-animation-studio",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "description": "A local, AI-operated cartoon animation studio with scene preflight and encoded-video QA.",
   "scripts": {
     "start": "node src/server.mjs",
     "preview": "node src/render.mjs --stills-only",
     "render": "node src/render.mjs",
-    "check": "node --check src/studio.js && node --check src/render.mjs && node --check src/server.mjs && node --check src/bootstrap.js && node --check src/catalog.js && node --check src/actors.js && node --check src/worlds.js && node --check src/cartoon-studio.js && node --check src/acting.js && node --check src/props.js && node --check src/worlds-extra.js && node --check src/sequence-actor.js && node --check src/subtitles.js && node --check src/audio.js && node --check src/render-all-styles.mjs && node --check src/verify-production.mjs && node --check scripts/install-skill.mjs && node --check src/desktop-api.mjs && node --check src/desktop.js && node --check scripts/doctor.mjs && node --check scripts/start-local.mjs && node --check src/verify-desktop.mjs && node --check scripts/install-local.mjs && node --check scripts/render-project.mjs",
+    "check": "node --check src/content-api.mjs && node --check src/content.js && node --check src/content-core.js && node --check src/transfer.js && node --check src/foley.js && node --check src/sound-design.mjs && node --check src/production.mjs && node --check src/start.js && node --check src/storyboard.mjs && node --check src/workspace.js && node --check src/studio.js && node --check src/render.mjs && node --check src/server.mjs && node --check src/bootstrap.js && node --check src/catalog.js && node --check src/actors.js && node --check src/worlds.js && node --check src/cartoon-studio.js && node --check src/acting.js && node --check src/props.js && node --check src/worlds-extra.js && node --check src/sequence-actor.js && node --check src/subtitles.js && node --check src/audio.js && node --check src/render-all-styles.mjs && node --check src/verify-production.mjs && node --check scripts/install-skill.mjs && node --check src/desktop-api.mjs && node --check src/desktop.js && node --check scripts/doctor.mjs && node --check scripts/start-local.mjs && node --check src/verify-desktop.mjs && node --check scripts/install-local.mjs && node --check scripts/render-project.mjs",
     "verify:styles": "node src/verify-styles.mjs",
     "render:styles": "node src/render-all-styles.mjs",
     "verify:production": "node src/verify-production.mjs",
@@ -17,6 +17,7 @@
     "verify:desktop": "node src/verify-desktop.mjs",
     "install:local": "node scripts/install-local.mjs",
     "render:project": "node scripts/render-project.mjs",
+    "verify:content": "node src/verify-content.mjs",
     "verify:web": "node src/verify-web.mjs"
   },
   "keywords": [],

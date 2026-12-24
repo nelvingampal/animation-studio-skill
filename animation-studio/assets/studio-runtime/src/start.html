@@ -3,13 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Animation Studio • Production</title>
+  <title>Animation Studio · Production</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="./start.css">
+  <link rel="stylesheet" href="./studio.css">
 </head>
-<body>
+<body class="animation">
   <header><nav>
-    <a href="/src/start.html" class="brand"><span class="mark" data-icon="studio"></span>Animation Studio</a>
+    <a href="/src/start.html" class="brand"><span class="reel-logo">▶</span>Animation Studio</a>
+    <div class="studio-nav">
+      <a href="./content.html">Content Studio</a>
+      <a aria-current="page" href="./start.html">Animation Studio</a>
+    </div>
     <div class="navlinks">
       <span class="local"><i></i> Local renderer</span>
       <button type="button" id="library"><span data-icon="folder"></span>Projects</button>
@@ -19,9 +24,21 @@
   <dialog id="saved"><div class="bar"><h2>Projects</h2><button id="dismiss" aria-label="Close">×</button></div><div id="history"></div></dialog>
   <main>
     <form id="choices">
-      <div class="intro">
-        <div><h1>New animation</h1><p>Piliin ang cartoon style, ilagay ang kuwento, at panoorin ang paggawa ng video.</p></div>
+      <div class="storyHero">
+        <div>
+          <p class="kicker">ANIMATION STUDIO</p>
+          <h1>Gawing cartoon ang kuwento mo.</h1>
+          <p>Ilagay ang script at audio. Sundan ang bawat shot hanggang sa final cut.</p>
+          <div class="heroActions"><a class="soft" href="/src/content.html">Write a script ↗</a>
         <button id="sample" type="button"><span data-icon="play"></span>Try a sample story</button>
+          </div>
+        </div>
+      </div>
+      <div id="handoff" class="transfer" hidden>
+        <div><strong>From Content Studio</strong> <span id="scriptTiming"></span>
+          <p id="cutWarning" hidden>Over 5 minutes. Select a part and attach only its matching audio recording.</p></div>
+        <select id="storyPart" aria-label="Production segment" hidden></select>
+        <a id="editScript" href="./content.html">Edit script ↗</a>
       </div>
       <div class="layout">
         <div class="stack">
@@ -47,13 +64,34 @@
           <h2><span class="badge">3</span>Script & sound</h2>
           <label>Project title<input name="title" maxlength="70" placeholder="Untitled story"></label>
           <div class="bar"><label for="script">Story script</label><label class="textLink" for="scriptFile">Import .txt<input type="file" class="native" id="scriptFile" accept=".txt,.md,text/plain"></label></div>
-          <textarea required id="script" name="script" maxlength="30000" placeholder="I-paste ang script dito…&#10;&#10;Milo: Ma, may sulat ako.&#10;Nanay: Para sa akin?"></textarea>
+          <textarea required id="script" name="script" maxlength="30000" placeholder="I-paste ang script o mag-finalize sa Content Studio…&#10;&#10;May kumatok sa pinto.&#10;Milo: Ma, may sulat ako."></textarea>
           <div class="bar hint"><span id="words">0 words</span><span id="estimate"></span></div>
           <div id="tracks"></div>
+          <div class="audioBox">
+            <div class="bar"><h3>Sound design</h3><span id="fxCount"></span></div>
+            <div class="fxSwitch" id="fxModes">
+              <label><input type="radio" name="fxMode" value="auto" checked>Smart SFX</label>
+              <label><input type="radio" name="fxMode" value="manual">Manual</label>
+              <label><input type="radio" name="fxMode" value="off">Off</label>
+            </div>
+            <small id="fxHint"></small>
+            <div id="fxTools">
+              <label class="volume">Effects volume<input id="fxVolume" name="fxVolume" type="range" min="0" max="100" value="22"><output id="fxVolumeLabel">22%</output></label>
+              <details id="fxMore"><summary>Preview & place effects <span>⌄</span></summary>
+                <div id="fxList"></div>
+                <small id="fxStatus"></small>
+                <div class="cueForm"><label>Effect<select id="effectType"></select></label>
+                  <label>Start (s)<input type="number" id="cueSeconds" value="0" min="0" max="299.99" step="any"></label>
+                  <button id="listenEffect" type="button">Listen</button>
+                  <button id="addCue" type="button">+ Add</button>
+                </div>
+              </details>
+            </div>
+          </div>
           <p id="soundHint" class="hint">Drag, paste or click to attach audio • 96 MB total</p>
           <p role="alert" id="error" hidden></p>
           <button type="submit" id="produce" class="primary"><span data-icon="play"></span>Start production</button>
-          <small>Script only? Makakagawa ka ng silent cartoon na may captions.</small>
+          <small>Walang narration? Captions at napili mong sound effects lang ang gagamitin. Ikaw ang maglalagay ng music.</small>
         </section>
       </div>
     </form>

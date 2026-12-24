@@ -75,7 +75,8 @@ export function direct(brief,cast,cues,duration){
     else groups.push({...cue});
   }
   for(const [index,group] of groups.entries()){
-    const text=group.text;
+    const spoken=group.text;
+    const text=[spoken,group.action,group.setting].filter(Boolean).join(' ');
     const found=locales.findIndex(pattern=>pattern.test(text));
     if(found>=0)world=worlds[found];
     if(!brief.lighting){
@@ -106,7 +107,7 @@ export function direct(brief,cast,cues,duration){
     const beats=Math.max(1,Math.ceil((last-first)/6));
     for(let n=0;n<beats;n++){
       const shot={name:'shot-'+(shots.length+1),start:shots.at(-1)?.end||0,end:n===beats-1?last:first+(last-first)*(n+1)/beats,
-        world,lighting,camera:n%2?cameras[2]:camera,move,actors:structuredClone(actors),focus:actor.id,caption:text};
+        world,lighting,camera:n%2?cameras[2]:camera,move,actors:structuredClone(actors),focus:actor.id,caption:spoken};
       if(wide)shot.frameActors=Object.keys(actors);
       shots.push(shot);
     }
@@ -150,7 +151,8 @@ export function revise(plan,cues,edits){
     const {start,gain}=edits.audio[i];
     if(!Number.isFinite(start)||start<0||start>=plan.duration||!Number.isFinite(gain)||gain<0||gain>1)
       throw new Error('Check sound timing and volume.');
-    cue.end=Math.min(plan.duration,start+cue.end-cue.start);
+    cue.end=Math.min(plan.duration,start+(cue.sourceLength??(cue.end-cue.start)));
+    if(cue.fadeOut)cue.fadeOut=Math.min(.04,(cue.end-start)/2);
     cue.start=start;
     cue.gain=gain;
   }

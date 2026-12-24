@@ -1,3 +1,4 @@
+import {soundBrief,addEffects} from './sound-design.mjs';
 import path from 'node:path';
 import {mkdir,readFile,writeFile,rename,rm,readdir,copyFile} from 'node:fs/promises';
 import {spawn} from 'node:child_process';
@@ -39,7 +40,7 @@ async function upload(req){
   const size=Number(req.headers['content-length']);
   if(!size||size>maxUpload)throw Error('Upload up to 96 MB per project.');
   const data=await new Request('http://localhost/',{method:'POST',headers:{'Content-Type':req.headers['content-type']},body:req,duplex:'half'}).formData();
-  const script=String(data.get('script')||'').trim();
+  const script=String(data.get('script')||'').replaceAll('\r\n','\n').trim();
   if(!script||script.length>30000||!/\p{L}|\d/u.test(script))throw Error('Paste a script with up to 30,000 characters.');
   const style=pick(Object.keys(styles),data.get('styles'));
   const target=Number(data.get('target')||0);
@@ -53,8 +54,27 @@ async function upload(req){
     target,style,lighting:choice('lighting',['',...controls.lighting]),move:choice('move',['',...controls.move]),
     shadows:choice('shadows',['draft','standard','high']),captions:data.get('captions')==='on',
     fps:Number(choice('fps',['12','24','30'])),width,height};
+  const authoring=JSON.parse(String(data.get('authorTiming')||'null'));
+  if(authoring){
+    if(!Array.isArray(authoring.lines)||!authoring.lines.length||authoring.lines.length>200)throw Error('Check the finalized narration segments.');
+    let end=0;
+    for(const line of authoring.lines){
+      if(line.start!==end||typeof line.text!=='string'||!line.text.trim()||!Number.isFinite(line.end)||line.end<=end||line.end>300)
+        throw Error('Check the finalized script timecodes.');
+      end=line.end;
+    }
+    if((data.get('voice')||!target||Math.abs(end-target)<.01) &&
+        authoring.lines.map(l=>l.text.trim()).join('\n')===script){
+      if(!data.get('voice'))brief.target=end;
+      brief.scriptCues=authoring.lines.map(({text,start,end,scene})=>({
+        text,start,end,action:String(scene?.action??'').slice(0,550),setting:String(scene?.setting??'').slice(0,550)
+      }));
+    }
+  }
+  brief.sound=soundBrief(data);
   const files=[];
   for(const kind of ['voice','music','sfx']){
+    if(kind==='sfx'&&brief.sound.mode==='off')continue;
     const uploads=data.getAll(kind).filter(f=>f.size);
     if(uploads.length>(kind==='voice'?1:12))throw Error('Use one voice recording and up to 12 files per additional track type.');
     for(const [i,file] of uploads.entries()){
@@ -113,7 +133,22 @@ async function prepare(root,folder,id,{script,files,brief}){
   }
   const duration=Math.ceil(brief.target*brief.fps)/brief.fps;
   await writeJson(path.join(folder,'intake.json'),{duration,audioAssets,measuredAudioDuration:0,narration:null,audioMode:'silent'});
-  return {duration,assets:audioAssets,method:'Script pacing',review:false};
+  return {duration,assets:audioAssets,cues:brief.scriptCues,method:brief.scriptCues?'Content Studio timecodes':'Script pacing',review:false};
+}
+
+// Preserve the recorded timecodes and attach unspoken directions by relative word position.
+function attachScenes(beats,lines){
+  const size=cue=>cue.text.trim().split(/\s+/).length;
+  const total=items=>items.reduce((sum,cue)=>sum+size(cue),0);
+  const scripted=total(beats),recorded=total(lines);
+  let index=0,cursor=0,offset=0;
+  for(const cue of beats){
+    while(index<lines.length-1&&(cursor+size(lines[index]))/recorded<=offset/scripted){
+      cursor+=size(lines[index++]);
+    }
+    if(cue.action||cue.setting)Object.assign(lines[index],{action:cue.action,setting:cue.setting});
+    offset+=size(cue);
+  }
 }
 
 function publicPlan(plan,cues,assets,lines){
@@ -122,7 +157,7 @@ function publicPlan(plan,cues,assets,lines){
     camera:s.camera,move:s.move,focus:s.focus,action:s.actors[s.focus].action,expression:s.actors[s.focus].expression,caption:s.caption}));
   const audio=cues.map(c=>{
     const asset=assets.find(a=>a.id===c.asset);
-    return {...c,name:asset.originalName,kind:asset.kind};
+    return {...c,name:asset.originalName,kind:asset.kind,effect:asset.effect};
   });
   return {cast,shots,audio,lines};
 }
@@ -173,11 +208,14 @@ export function productionApi(root,legacyBusy){
         job.cast=cast.map(a=>({id:a.id,name:a.name,shirt:a.shirt}));
         const lines=timedLines(source.script,job.duration,result.cues);
         if(!lines.length)throw Error('Add at least one spoken line.');
+        if(result.voice&&brief.scriptCues)attachScenes(brief.scriptCues,lines);
         job.plan=direct(brief,cast,lines,job.duration);
         job.assets=result.assets;
         phase(job,2,'Timing: '+result.method+' / '+lines.length+' phrases in '+result.duration.toFixed(2)+'s');
         job.lines=lines;
         job.cues=placeSound(result.assets,job.plan.shots,job.duration);
+        await addEffects(root,dir,job);
+        phase(job,2,job.effects?job.effects+' auto effects matched to the story':'No auto effects added');
       }
       const plan=job.plan;
       job.board=publicPlan(plan,job.cues,job.assets,job.lines);
@@ -191,7 +229,7 @@ export function productionApi(root,legacyBusy){
       await persist(job);
       const args=['src/render.mjs','--plan',scene,'--out',out,'--width',String(brief.width),'--height',String(brief.height),'--repair','--portraits'];
       if(brief.audio){
-        phase(job,2,'Mixing your supplied tracks');
+        phase(job,2,'Mixing voice, sound cues and supplied tracks');
         const master=path.join(out,'master.wav');
         await run(root,python,['scripts/mix-sound.py','--project',dir,'--out',master]);
         args.push('--voice',master);

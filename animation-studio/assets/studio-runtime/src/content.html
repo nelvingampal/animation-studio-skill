@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="fil">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Content Studio · Animation Studio</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./start.css">
+  <link rel="stylesheet" href="./studio.css">
+</head>
+<body class="writing">
+  <header><nav>
+    <a href="./start.html" class="brand"><span class="reel-logo">▶</span>Animation Studio</a>
+    <div class="studio-nav">
+      <a aria-current="page" href="./content.html">Content Studio</a>
+      <a href="./start.html">Animation Studio</a>
+    </div>
+    <button id="drafts" type="button">My scripts</button>
+  </nav></header>
+  <dialog id="draftDialog"><div class="bar"><h2>My scripts</h2><button type="button" onclick="this.closest('dialog').close()" aria-label="Close scripts">×</button></div><div id="draftList"></div></dialog>
+  <main class="writer">
+    <div class="storyHero">
+      <div><p class="kicker">CONTENT STUDIO &nbsp; / &nbsp; v34</p><h1>Simulan sa kuwento.</h1>
+        <p>Isulat ang voice-over, i-edit ang bawat linya, saka gawing cartoon.</p>
+        <button class="soft" id="example" type="button">Try a sample script <span>↗</span></button>
+      </div>
+    </div>
+    <div class="writing-grid">
+      <section class="brief">
+        <div class="bar"><h2>Story brief</h2><button id="reset" class="link" type="button">+ New script</button></div>
+        <div class="modes" id="mode"><button type="button" data-mode="quick" class="active">Quick Mode</button><button type="button" data-mode="full">Full Mode</button></div>
+        <div id="quick">
+          <label>Topic or story idea<textarea id="topic" rows="4" placeholder="Halimbawa: Isang anak na nakatanggap ng sulat mula sa tatay niyang OFW."></textarea></label>
+          <div class="twoCol" id="quickFields"></div>
+          <details id="more"><summary>More story settings<span class="chev">⌄</span></summary><div id="briefExtras"></div></details>
+        </div>
+        <div id="full" hidden>
+          <div class="bar"><small id="phase"></small><button id="back" type="button" class="link">Back</button></div>
+          <h3 id="question"></h3>
+          <div id="phaseInputs"></div>
+          <button id="forward" type="button" class="primary">Continue →</button>
+        </div>
+        <div id="series" hidden></div>
+        <div id="researchSettings">
+          <label class="check"><input type="checkbox" id="isFiction"> Original fiction / dramatization</label>
+          <label class="check"><input type="checkbox" id="webResearch"> Allow web research for this brief</label>
+          <label>Source notes or links <span class="muted">optional</span><textarea rows="2" maxlength="2800" id="sources" placeholder="Paste references for factual claims"></textarea></label>
+        </div>
+        <div id="aiControls">
+          <button class="primary" id="generate" type="button">✦ &nbsp; Generate script</button>
+          <button id="ideas" type="button">Suggest 10 topics</button>
+        </div>
+        <small id="provider"></small>
+        <p id="writerStatus" role="status" hidden></p>
+        <div id="ideaList"></div>
+      </section>
+      <section class="writerPaper">
+        <div class="bar"><h2>Script editor</h2><span id="saveState" class="muted">Local draft</span></div>
+        <input id="headline" maxlength="150" placeholder="Untitled script" aria-label="Script title">
+        <div class="bar metadata"><span id="stats"></span><button class="link" id="exportText" type="button">Download .txt ↓</button></div>
+        <div id="episodeBar" hidden><select id="episodeSelect" aria-label="Episode"></select><button type="button" id="nextEpisode">Next episode →</button></div>
+        <div class="paperTabs" id="editorTabs">
+          <button type="button" data-panel="voice" class="active">Narration</button>
+          <button type="button" data-panel="post">Post details</button>
+          <button type="button" data-panel="scene">Scenes</button>
+        </div>
+        <div id="voicePanel">
+          <div class="bar"><span class="muted" id="pacing"></span><button type="button" id="paste" class="link">Paste a full script</button></div>
+          <div id="beats"></div>
+        </div>
+        <div id="postPanel" hidden></div>
+        <div id="scenePanel" hidden></div>
+        <details id="reviseBox">
+          <summary>Ask for a revision<span class="chev">⌄</span></summary>
+          <textarea id="revision" rows="2" placeholder="Gawing mas natural ang usapan. Panatilihin ang ending."></textarea>
+          <button type="button" id="revise">Revise this draft</button>
+          <button type="button" id="restore" disabled>Previous draft</button>
+        </details>
+        <div class="bar delivery"><div id="handoffNote">Only spoken lines go into the animation.</div><button type="button" id="send" class="primary">Finalize & animate →</button></div>
+        <p id="deliveryError" role="alert" hidden></p>
+      </section>
+    </div>
+  </main>
+  <dialog id="composer"><h2>Paste narration</h2><p>Spoken lines only. The editor will divide them into timed sections.</p>
+    <textarea id="bulk" rows="9" maxlength="30000" placeholder="Paste a full voice-over script here"></textarea>
+    <div class="bar"><button id="cancelPaste">Cancel</button><button class="primary" id="applyPaste">Use script</button></div>
+  </dialog>
+  <script type="module" src="./content.js"></script>
+</body>
+</html>

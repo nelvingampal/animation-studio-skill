@@ -268,10 +268,24 @@ export function connect(get,form){
     }
     if(tab===2){
       editor.append(el('h3',job.voice?'Master • '+job.voice:'No narration'));
+      if(job.brief.sound?.mode==='auto'&&!job.effects)editor.append(el('p','No matching action found. The original mix is preserved.'));
       editor.append(el('p',audio.length?'Cue start in seconds • volume from 0 to 1.':'No separate sound cues.'));
       for(const cue of audio){
         const row=el('div','','asset');
         row.append(el('h3',cue.name),el('small',cue.kind+' • '+stamp(cue.start)+' – '+stamp(cue.end)));
+        if(cue.effect){
+          const btn=el('button','Listen');
+          btn.type='button';
+          btn.onclick=()=>new Audio('/src/foley/'+cue.effect+'.wav').play().catch(e=>issue(e.message));
+          const mute=el('button',cue.gain?'Mute':'Unmute');
+          mute.type='button';
+          mute.onclick=()=>{
+            cue.gain=cue.gain?0:.25;
+            setDirty();
+            inspect();
+          };
+          row.append(el('p',cue.origin==='smart'?'Auto: '+cue.match:'Manually placed'),btn,mute);
+        }
         const box=el('div','','fields');
         field(box,cue,'start','Start (s)');
         field(box,cue,'gain','Gain');
