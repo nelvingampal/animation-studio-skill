@@ -4,6 +4,8 @@ The user already owns the script and audio. Preserve the supplied spoken script 
 
 ## Before committing to a production
 
+Use the Start menu in SKILL.md immediately, even when there are no files. Treat durations picked before audio arrives as targets. An agent can accept the copied desktop brief or ask the questions directly. Preserve answers and use the following inspection steps as soon as the files are accessible. Use the selected style ID and FPS, convert minutes to seconds, and apply only the selected visual and audio treatments. For a delegated choice, decide from the story. Ask again only on actual conflicts or missing essential information.
+
 1. Identify the script, narration/master, music files, SFX files and optional reference footage. Measure the actual audio durations without altering any source. The helper is read-only in inspection mode:
 
 ```sh

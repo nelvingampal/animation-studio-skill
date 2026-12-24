@@ -1,5 +1,10 @@
 # Cartoon Animation Studio
 
+## Start a cartoon
+
+Invoke `animation-studio` in a new agent chat and send **Start** to see the style and duration menu before attaching anything. Choose lighting, camera, audio and format or say “ikaw na bahala”. Attach the script and narration after choosing. On Windows, **Start Animation Studio.cmd** opens the same choices as a form. Copy the resulting message into your local agent chat with the files. The viewer remains available through **Open viewer**.
+
+
 Give the AI agent a script and narration/audio plus optional music and SFX; the Animation Studio skill owns story planning, assets, direction, caption alignment, preview, final MP4 rendering and QA. The desktop app is an optional project viewer. One portable Agent Skill routes between original procedural animation presets. Shared workflow covers scene planning, directing, rendering and encoded-video review, with no paid video-generation API required. The renderer is local and does not contain an embedded model.
 
 ## Windows local installer

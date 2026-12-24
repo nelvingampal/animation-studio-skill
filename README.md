@@ -1,5 +1,11 @@
 # Animation Studio Skill
 
+## Start
+
+Sa bagong chat, piliin ang **animation-studio** at i-send ang **Start**. Puwede ka nang pumili ng cartoon style, duration, camera, lighting, shadows at audio bago mag-attach ng script o narration. Halimbawa, “Low-poly, 1 minute, golden hour, ikaw na sa iba.”
+
+Sa Windows, buksan ang **Start Animation Studio.cmd** para makita ang 10 cartoon previews. Piliin ang haba at i-click ang **Copy para sa agent**. I-paste sa chat kasama ng files mo. Para sa lumang preview at export controls, gamitin ang **Open viewer**.
+
 **Ibigay ang script at narration.** Puwede ring magdagdag ng music, SFX at reference video. Susukatin ng agent ang audio, magrerekomenda ng duration, cartoon style, camera at lighting, at hihintayin ang pili mo. Puwede mo ring sabihin na “ikaw na bahala.”
 
 [Download the portable skill](https://github.com/nelvingampal/animation-studio-skill/releases/latest/download/animation-studio.zip) · [Watch Sulat ni Milo](sample/Sulat%20ni%20Milo.mp4) · [Read the skill](animation-studio/SKILL.md)
@@ -8,7 +14,7 @@
 
 ## Windows installation
 
-1. Sign in to GitHub with access to this private repository. Click **Code → Download ZIP**, then **Extract All**.
+1. Click **Code → Download ZIP**, then **Extract All**.
 2. Double-click **Install Animation Studio.cmd** in the extracted folder. It installs the studio in your Documents folder, registers the skill for Codex, Antigravity's shared skills directory and Claude Code, and checks the renderer.
 3. Open a fresh agent chat with local file and terminal access. Attach your script and narration, plus any separate sound files or your finished mix.
 

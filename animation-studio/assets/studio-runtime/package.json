@@ -1,6 +1,6 @@
 {
   "name": "codex-animation-studio",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "A local, AI-operated cartoon animation studio with scene preflight and encoded-video QA.",
   "scripts": {
     "start": "node src/server.mjs",

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fil">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Start · Animation Studio</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./start.css">
+</head>
+<body>
+  <header><strong>Animation Studio</strong><a href="/?plan=/projects/story-demo/scene.json">Open viewer ↗</a></header>
+  <main>
+    <h1>Anong cartoon ang gagawin natin?</h1>
+    <p>Piliin ang style at haba. Puwede mong ipaubaya sa agent ang iba.</p>
+    <form id="choices">
+      <fieldset>
+        <legend>Cartoon style</legend>
+        <div id="styles"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Gaano kahaba?</legend>
+        <div id="lengths"></div>
+        <div id="exact" hidden>
+          <label>Minuto<input type="number" id="minutes" min="0" step="1" value="1" required></label>
+          <label>Segundo<input type="number" id="seconds" min="0" max="59" step="1" value="0" required></label>
+        </div>
+      </fieldset>
+      <details>
+        <summary>Camera, lighting, shadows, audio at format</summary>
+        <div id="settings"></div>
+        <label>Reference o ibang request (optional)
+          <textarea id="notes" rows="2" placeholder="Halimbawa, slow push sa mukha ni Nanay sa ending."></textarea>
+        </label>
+      </details>
+      <div class="actions">
+        <button type="submit" id="copy">Copy para sa agent</button>
+        <span role="status" id="feedback"></span>
+      </div>
+      <div id="handoff" hidden>
+        <label>I-paste sa chat ng agent. I-attach doon ang script at audio mo.
+          <textarea readonly id="message" rows="6"></textarea>
+        </label>
+      </div>
+    </form>
+  </main>
+  <script type="module" src="./start.js"></script>
+</body>
+</html>
