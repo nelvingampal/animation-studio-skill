@@ -1,0 +1,46 @@
+# Local renderer and plans
+
+For a script + narration job, first follow [production choices](creative-brief.md) and [intake](intake.md). Multiple prepared music/SFX cues, a padded duration and narration lead use the project sound-plan mixer. The agent uses local commands below and delivers the actual output; the user never needs the desktop UI.
+
+On Windows, extract the local installer ZIP and double-click `Install Animation Studio.cmd`. The installed folder defaults to `Documents/Animation Studio` under the user profile. The installer copies the app and the Agent Skill, puts an optional desktop shortcut in place, and checks dependencies. It does not require a repository clone. Use `Start Animation Studio.cmd` again or double-click the desktop shortcut. `Repair Animation Studio.cmd` checks and installs missing runtime libraries when possible. CLI `npm run doctor` writes `output/local-health.json`; hidden server logs are in `output/launcher/`.
+
+The desktop UI lists supported local scene plans, offers existing sample MP4s, and provides one-click Preview stills and Render MP4 for silent plans. Agent-authored custom scenes use the same renderer. Voiceover project previews can render without audio; final MP4 needs the real narration and sound plan via the CLI/skill. Inspector changes are temporary previews; the render button renders the selected saved plan.
+
+Dependencies: Node.js, project `npm ci`, Playwright Chromium, Python 3 with Pillow, `ffmpeg` and `ffprobe` on PATH. Use the same commands on Windows, Linux and macOS once these are installed; set `STUDIO_PYTHON` to a working Python executable when needed. `npm ci`, `npx playwright install chromium`, `npm start` (web interface at http://127.0.0.1:5200). Install only missing prerequisites. On Windows set `PLAYWRIGHT_SKIP_BROWSER_GC=1` when installing Chromium if preserving other versions. Set `STUDIO_BROWSER` to a compatible Chromium executable only when needed.
+
+```sh
+npm run check
+node src/verify-styles.mjs
+node src/verify-production.mjs
+node src/render-all-styles.mjs --width 270 --height 480
+node src/render.mjs --plan projects/styles/illustrated-25d/scene.json --out output/illustrated-demo --width 270 --height 480 --stills-only
+node src/render.mjs --plan projects/styles/illustrated-25d/scene.json --out output/illustrated-demo --repair
+```
+
+Default output 540Ã—960. Even dimensions are required, 1080Ã—1920 is supported. `--gpu` attempts Chromium's normal GPU backend; software SwiftShader is default. Benchmark on the machine before using a long render. To render a selected production scene save `projects/<slug>/scene.json`, then set `--plan`/`--out`; both must stay inside the studio folder. `--voice <path>` requires audioMode `voiceover` and input duration matching quantized timeline within 0.1 s (use FFprobe). Silent demo has no audio stream. A supplied mixed soundtrack likewise uses voiceover mode. Optional `--music <file>` and `--sfx <file>` accept separately supplied music (looped) and pre-timed SFX (padded to duration) alongside the voice master; `--music-level` and `--sfx-level` are linear gain from 0 to 1 (defaults 0.16/0.28). The combined audio uses a peak limiter and retains the master duration. FFmpeg encodes H.264/yuv420p and AAC. Audio QA measures duration and clipping, not intelligibility.
+
+## Modern schema
+
+Start with `projects/styles/illustrated-25d/scene.json`. Catalog IDs in `src/catalog.js`; use the style catalog. Fields: `style`, `duration` (0 < seconds <= 300), integer `fps` (1â€“60), `lighting` preset, `audioMode` (`silent`/`voiceover`), `captions` boolean, `cast` (1â€“4 characters; unique id and hex skin/hair/shirt/trousers), non-empty contiguous `shots` covering duration. Each shot has unique `name`, `start`, `end`, `world` (`street`, `room`, `court`, `school`, `market`, `office`, `terminal`), optional `lighting`, `camera`, optional `move`, optional positive `cameraDistance` >=1, optional `cameraTargetY` (0.1–5) and `cameraAngle` (-1.25–1.25 radians), `focus` (actor ID visible in shot), optional `frameActors` to frame an ensemble together, `actors` mapping visible IDs to poses, and `caption` if captions are enabled and there are no global subtitle cues. Optional `captionStyle` (`outline` or `card`) and `captionPosition` (`top`, `middle`, `bottom`) control mobile captions. Pose: `x`, `z`, `action`, `expression`, optional `travel` (walk/run distance), `direction` (+/-1), `yaw` (radians), `look` (-1 to 1), `seatHeight` (.15–.85), `prop` (paper/book/bag/phone/basket/cup/ball/umbrella), `hand` left/right, `mouth` neutral/closed/open/round/wide/teeth. An `offer` without specified prop holds a default original paper. Optional `beats` is a sorted array of patches `{at: localSeconds, action, expression, ...}` (key changes within one shot). Position changes at a beat are explicit cuts/pose resets, not automatic interpolation. Optional `mouthCues` uses shot-local `{start,end,shape}` intervals for timed mouth states. A `transfer` shot `{prop,from,to,at}` transfers one visible prop from giver right hand to recipient left hand, with the contact at normalized `at` 0.2–0.8. Frame both actors and keep hands in reach; preflight checks sampled contact distance. A terminal shot may specify `worldMotion: vehicle-pass` for a passing background vehicle. Optional global `subtitles` entries `{start,end,text}` are sorted nonoverlapping timed subtitle phrases; they override shot caption text and export as SRT.
+
+Actions: idle, walk, wave, point, talk, react, sad, celebrate, offer, receive, hold, read, sit, run, nod, listen, cry, think. Expressions: neutral, happy, surprised, sad, angry, worried, tired, determined, laughing. Lighting: day, golden, night, interior, drama. Optional plan `shadowQuality` accepts `draft` (512), `standard` (1024, default), or `high` (2048); high adds rendering cost. Camera: establishing, wide, medium, close, extreme-close, low-angle, high-angle, over-shoulder (angled framing), insert (visible carried or transferred prop), orbit. Moves: static, push, pull, slide-left, slide-right, follow, orbit. The 2D profiles use an orthographic camera and restrict angles. The 2.5D profile restricts frontal camera angle. Default camera distances and audited framing are per preset; close checks head bounds and extreme-close checks the face plane, insert checks the selected prop, full shots check focus/explicit ensemble. There is no automatic obstacle-avoidance or genuine depth-of-field. Shot camera and lighting changes are cuts. UI selects modern demo presets and allows previews of actions, light, cameras and movement.
+
+## Authored frame sequences
+
+Use `style: frame-sequence-2d` and for each cast member `sequence: {idle: {fps: 8, frames: ["projects/<slug>/frames/idle-01.png", ...], loop: true}, walk: {...}}`. Every action used in a shot/beat requires an authored sequence, with idle mandatory. `loop:false` holds the last drawing. Align transparent full-body PNG drawings consistently in a 310×480-like portrait registration (head near y=1.8, feet at the ground); custom art should follow the same proportions or adapt the renderer bounds. A baked expression is part of the drawing. This profile uses its own sprite sequence and position motion, so rigged props, transfers and mouth cues are unavailable for it. `scripts/draw-sequence-demo.py` reproduces the included 60 original demonstration drawings.
+
+## Existing legacy renderer
+
+Plans without `style` continue to use the original `src/studio.js` and courtyard demo. They retain the original fields `world: courtyard`, character `id: pip` plus shirt/trousers hex colors, lighting day/golden, actions idle/wave/walk/point/celebrate, expressions neutral/happy/surprised, camera close/medium/wide/orbit, actorX, plantGrowth from 0 to 1, `caption`, optional `cameraDistance`. Preserve original demo and existing authored projects.
+
+## QA
+
+`preflight.json` is validation, sampled framing, assets, JS errors, repair history; a failure blocks export. `resolved-scene.json` exists if repaired; use that plan for final QA. `preview-sheet.jpg`, `stills.json`, `render.json`, `video.mp4`, `qa.json`, `encoded-sheet.jpg` are created by stages. Preview image review is a human/agent decision. Technical QA checks decoded frames, fps, dimensions, picture duration, black/frozen segments and audio mode/voice timing/peak if applicable. The report leaves visual review pending. For independent QA:
+
+```sh
+python src/audit.py --video output/illustrated-demo/video.mp4 --plan projects/styles/illustrated-25d/scene.json --width 540 --height 960 --out output/illustrated-demo/qa.json
+```
+
+Visible captions are rendered in the browser and timed plan cues export to `captions.srt`. No automatic ASR word alignment, narration/TTS synthesis, spelling check or automatic phoneme-level lip sync. Manually supplied mouth cues and subtitle timing remain editable. Use available audio tools for speech/SFX assets if requested. The renderer is local, deterministic procedural animation, not AI video generation. Report verified capabilities and limitations honestly.
+
+The original `projects/story-demo/scene.json` demonstrates 18 seconds of 2.5D story acting, five sets, a prop transfer and phrase subtitles. Preview it before editing.

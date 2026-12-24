@@ -1,0 +1,15 @@
+{
+  "title": "Isang Maliit na Simula",
+  "fps": 24,
+  "duration": 8,
+  "audioMode": "silent",
+  "captions": false,
+  "world": "courtyard",
+  "lighting": "golden",
+  "character": {"id": "pip", "shirt": "#ed784c", "trousers": "#29667b"},
+  "shots": [
+    {"start": 0, "end": 2.5, "name": "Hello, Pip", "action": "wave", "expression": "happy", "camera": "medium", "actorX": -0.35, "plantGrowth": 0, "caption": "Sa maliit nagsisimula."},
+    {"start": 2.5, "end": 5, "name": "A little care", "action": "point", "expression": "happy", "camera": "wide", "actorX": -0.65, "plantGrowth": 0.2, "caption": "Alagaan araw-araw."},
+    {"start": 5, "end": 8, "name": "The garden grows", "action": "celebrate", "expression": "surprised", "camera": "wide", "actorX": -0.65, "plantGrowth": 1, "caption": "Hanggang lumaki ang pangarap."}
+  ]
+}

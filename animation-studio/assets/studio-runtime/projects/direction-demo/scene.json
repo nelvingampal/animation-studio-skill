@@ -1,0 +1,227 @@
+{
+  "style": "rounded",
+  "duration": 10,
+  "fps": 12,
+  "lighting": "golden",
+  "audioMode": "silent",
+  "captions": true,
+  "cast": [
+    {
+      "id": "milo",
+      "name": "Milo",
+      "skin": "#d6a16d",
+      "hair": "#3f3544",
+      "shirt": "#5e9893",
+      "trousers": "#485971"
+    },
+    {
+      "id": "ina",
+      "name": "Ina",
+      "skin": "#be8b67",
+      "hair": "#473e38",
+      "shirt": "#c87e66",
+      "trousers": "#6f5d76"
+    }
+  ],
+  "shots": [
+    {
+      "name": "establishing",
+      "start": 0,
+      "end": 1,
+      "world": "street",
+      "lighting": "day",
+      "camera": "establishing",
+      "move": "static",
+      "focus": "milo",
+      "actors": {
+        "milo": {
+          "x": 0,
+          "z": 0,
+          "action": "talk",
+          "expression": "happy"
+        }
+      },
+      "caption": "Establishing"
+    },
+    {
+      "name": "wide",
+      "start": 1,
+      "end": 2,
+      "world": "court",
+      "lighting": "day",
+      "camera": "wide",
+      "move": "follow",
+      "focus": "milo",
+      "actors": {
+        "milo": {
+          "x": -0.75,
+          "z": 0,
+          "action": "walk",
+          "expression": "happy"
+        }
+      },
+      "caption": "Wide"
+    },
+    {
+      "name": "medium",
+      "start": 2,
+      "end": 3,
+      "world": "room",
+      "lighting": "interior",
+      "camera": "medium",
+      "move": "slide-right",
+      "focus": "milo",
+      "actors": {
+        "milo": {
+          "x": 0,
+          "z": 0,
+          "action": "talk",
+          "expression": "happy"
+        }
+      },
+      "caption": "Medium"
+    },
+    {
+      "name": "close",
+      "start": 3,
+      "end": 4,
+      "world": "room",
+      "lighting": "interior",
+      "camera": "close",
+      "move": "push",
+      "focus": "milo",
+      "actors": {
+        "milo": {
+          "x": 0,
+          "z": 0,
+          "action": "talk",
+          "expression": "happy"
+        }
+      },
+      "caption": "Close"
+    },
+    {
+      "name": "extreme-close",
+      "start": 4,
+      "end": 5,
+      "world": "room",
+      "lighting": "drama",
+      "camera": "extreme-close",
+      "move": "static",
+      "focus": "milo",
+      "actors": {
+        "milo": {
+          "x": 0,
+          "z": 0,
+          "action": "talk",
+          "expression": "worried"
+        }
+      },
+      "caption": "Extreme Close"
+    },
+    {
+      "name": "low-angle",
+      "start": 5,
+      "end": 6,
+      "world": "court",
+      "lighting": "golden",
+      "camera": "low-angle",
+      "move": "pull",
+      "focus": "milo",
+      "actors": {
+        "milo": {
+          "x": -0.85,
+          "z": 0,
+          "action": "talk",
+          "expression": "happy"
+        }
+      },
+      "caption": "Low Angle"
+    },
+    {
+      "name": "high-angle",
+      "start": 6,
+      "end": 7,
+      "world": "street",
+      "lighting": "golden",
+      "camera": "high-angle",
+      "move": "static",
+      "focus": "milo",
+      "actors": {
+        "milo": {
+          "x": 0,
+          "z": 0,
+          "action": "talk",
+          "expression": "happy"
+        }
+      },
+      "caption": "High Angle"
+    },
+    {
+      "name": "orbit",
+      "start": 7,
+      "end": 8,
+      "world": "street",
+      "lighting": "golden",
+      "camera": "orbit",
+      "move": "orbit",
+      "focus": "milo",
+      "actors": {
+        "milo": {
+          "x": 0,
+          "z": 0,
+          "action": "talk",
+          "expression": "happy"
+        }
+      },
+      "caption": "Orbit"
+    },
+    {
+      "name": "insert",
+      "start": 8,
+      "end": 9,
+      "world": "room",
+      "lighting": "interior",
+      "camera": "insert",
+      "move": "static",
+      "focus": "milo",
+      "actors": {
+        "milo": {
+          "x": 0,
+          "z": 0,
+          "action": "offer",
+          "expression": "happy"
+        }
+      },
+      "caption": "Insert",
+      "cameraDistance": 2.7
+    },
+    {
+      "name": "over-shoulder",
+      "start": 9,
+      "end": 10,
+      "world": "court",
+      "lighting": "night",
+      "camera": "over-shoulder",
+      "move": "static",
+      "focus": "milo",
+      "actors": {
+        "milo": {
+          "x": 0,
+          "z": 0,
+          "action": "talk",
+          "expression": "happy"
+        },
+        "ina": {
+          "x": 1.85,
+          "z": 2.05,
+          "action": "idle",
+          "expression": "neutral",
+          "yaw": 3.14
+        }
+      },
+      "caption": "Over Shoulder"
+    }
+  ],
+  "shadowQuality": "standard"
+}

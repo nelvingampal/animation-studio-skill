@@ -1,0 +1,4 @@
+# Original demo clips
+
+These are actual encoded test exports, not stock footage. All ten six-second style samples are 270×480, 12 fps, with no soundtrack and visible demonstration captions. `ang-munting-liham.mp4` is an 18-second 540×960, 12 fps original Tagalog-captioned silent prototype, with a matching editable SRT. Plans and procedural assets are in `projects/` and render commands are in the canonical skill/README. The demos are intentionally short and simple to verify the working engine; production stories need directing, original styling, voice and art review.
+The 7.58-second `script-audio-proof.mp4` test has an actual synthetic English narration fixture. The AI agent prepared the separate script/audio files, aligned captions, authored the original three-shot cartoon and rendered a final MP4. It is a technical demonstration of the script + supplied audio workflow, not a replacement for real user narration.

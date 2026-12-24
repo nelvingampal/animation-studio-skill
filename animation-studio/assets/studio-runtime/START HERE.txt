@@ -1,0 +1,14 @@
+ANIMATION STUDIO - WINDOWS LOCAL INSTALLER
+
+1. Extract the entire ZIP into any normal folder. Do not run the CMD from inside the ZIP preview.
+2. Double-click Install Animation Studio.cmd.
+3. The installer checks the local engine and installs the Animation Studio skill. Start an AI chat with the skill; the optional desktop viewer is available from its shortcut.
+
+Default installation: Documents\Animation Studio under your Windows user folder.
+The installer uses your local Node.js, FFmpeg and Python. Runtime JavaScript libraries are bundled. Playwright Chromium and Pillow are checked and repaired if missing. No GitHub clone is needed.
+
+NORMAL USE: Open your AI chat, attach or paste the script plus narration, optional music and SFX, then say "Use animation-studio to make the complete cartoon." The agent will offer measured duration and visual/sound choices, then prepare, direct, mix, render and review the video. You do not need to open Studio or operate the controls. The Studio window is an optional viewer for test projects and outputs.
+
+The same installer installs the Animation Studio skill for Codex, shared agent skills (including Antigravity) and Claude Code. Agent clients still need their own sign-in and supported tool access. No login tokens are included or installed.
+
+If startup reports missing software or a browser issue, double-click Repair Animation Studio.cmd in the installed folder. The health report is output\local-health.json. The server logs are under output\launcher.

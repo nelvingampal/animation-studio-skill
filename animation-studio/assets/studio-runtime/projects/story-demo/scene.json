@@ -1,0 +1,329 @@
+{
+  "style": "illustrated-25d",
+  "duration": 18,
+  "fps": 12,
+  "lighting": "day",
+  "shadowQuality": "standard",
+  "audioMode": "silent",
+  "captions": true,
+  "cast": [
+    {
+      "id": "mara",
+      "name": "Mara",
+      "shirt": "#6b97a0",
+      "trousers": "#536e80",
+      "skin": "#d4a570",
+      "hair": "#3c3540",
+      "hairStyle": "bun",
+      "outfit": "school",
+      "scale": 0.84,
+      "accessories": [
+        "backpack"
+      ]
+    },
+    {
+      "id": "tomas",
+      "name": "Tomas",
+      "shirt": "#739276",
+      "trousers": "#85654f",
+      "skin": "#bc855d",
+      "hair": "#4c4340",
+      "hairStyle": "cap",
+      "outfit": "work",
+      "scale": 1.1
+    },
+    {
+      "id": "teacher",
+      "name": "Teacher Nena",
+      "shirt": "#d09578",
+      "trousers": "#756579",
+      "skin": "#dbac7d",
+      "hair": "#b3aa9b",
+      "hairStyle": "elder",
+      "outfit": "casual",
+      "scale": 1.03,
+      "accessories": [
+        "glasses"
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "name": "school-task",
+      "start": 0,
+      "end": 3,
+      "world": "school",
+      "lighting": "day",
+      "camera": "wide",
+      "cameraDistance": 9.8,
+      "move": "push",
+      "focus": "mara",
+      "frameActors": [
+        "mara",
+        "teacher"
+      ],
+      "actors": {
+        "mara": {
+          "x": -0.65,
+          "z": 0,
+          "action": "hold",
+          "expression": "worried",
+          "prop": "book"
+        },
+        "teacher": {
+          "x": 0.75,
+          "z": 0,
+          "action": "talk",
+          "expression": "happy",
+          "look": -1
+        }
+      }
+    },
+    {
+      "name": "working-father",
+      "start": 3,
+      "end": 6,
+      "world": "market",
+      "lighting": "day",
+      "camera": "medium",
+      "cameraDistance": 9.4,
+      "move": "slide-right",
+      "focus": "tomas",
+      "frameActors": [
+        "mara",
+        "tomas"
+      ],
+      "actors": {
+        "mara": {
+          "x": -0.55,
+          "z": 0,
+          "action": "walk",
+          "expression": "worried",
+          "travel": 0.22
+        },
+        "tomas": {
+          "x": 0.48,
+          "z": 0,
+          "action": "hold",
+          "expression": "tired",
+          "prop": "basket",
+          "hand": "right",
+          "look": -1,
+          "beats": [
+            {
+              "at": 1.5,
+              "expression": "happy"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "idea",
+      "start": 6,
+      "end": 9,
+      "world": "office",
+      "lighting": "interior",
+      "camera": "medium",
+      "cameraDistance": 9.1,
+      "move": "slide-right",
+      "focus": "mara",
+      "frameActors": [
+        "mara",
+        "teacher"
+      ],
+      "actors": {
+        "mara": {
+          "x": -0.5,
+          "z": 0,
+          "action": "read",
+          "expression": "determined",
+          "prop": "paper",
+          "beats": [
+            {
+              "at": 1.5,
+              "action": "talk",
+              "expression": "happy",
+              "look": 1
+            }
+          ]
+        },
+        "teacher": {
+          "x": 0.65,
+          "z": 0,
+          "action": "listen",
+          "expression": "neutral",
+          "beats": [
+            {
+              "at": 1.5,
+              "action": "nod",
+              "expression": "happy"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "return-home",
+      "start": 9,
+      "end": 12,
+      "world": "terminal",
+      "worldMotion": "vehicle-pass",
+      "lighting": "golden",
+      "camera": "wide",
+      "cameraDistance": 9.8,
+      "move": "static",
+      "focus": "mara",
+      "frameActors": [
+        "mara",
+        "tomas"
+      ],
+      "actors": {
+        "mara": {
+          "x": -0.48,
+          "z": 0,
+          "action": "offer",
+          "expression": "happy",
+          "prop": "paper"
+        },
+        "tomas": {
+          "x": 0.55,
+          "z": 0,
+          "action": "receive",
+          "expression": "surprised"
+        }
+      },
+      "transfer": {
+        "prop": "paper",
+        "from": "mara",
+        "to": "tomas",
+        "at": 0.5
+      }
+    },
+    {
+      "name": "note",
+      "start": 12,
+      "end": 15,
+      "world": "room",
+      "lighting": "interior",
+      "camera": "close",
+      "cameraDistance": 3.96,
+      "move": "push",
+      "focus": "tomas",
+      "actors": {
+        "tomas": {
+          "x": 0,
+          "z": 0,
+          "action": "read",
+          "expression": "sad",
+          "prop": "paper",
+          "hand": "left",
+          "beats": [
+            {
+              "at": 1.4,
+              "action": "cry",
+              "expression": "sad",
+              "prop": "paper",
+              "hand": "left"
+            },
+            {
+              "at": 2.25,
+              "action": "hold",
+              "expression": "happy",
+              "prop": "paper",
+              "hand": "left"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "together",
+      "start": 15,
+      "end": 18,
+      "world": "room",
+      "lighting": "golden",
+      "camera": "medium",
+      "cameraDistance": 8.8,
+      "move": "pull",
+      "focus": "tomas",
+      "frameActors": [
+        "mara",
+        "tomas"
+      ],
+      "actors": {
+        "mara": {
+          "x": -0.6,
+          "z": 0,
+          "action": "listen",
+          "expression": "happy"
+        },
+        "tomas": {
+          "x": 0.65,
+          "z": 0,
+          "action": "hold",
+          "expression": "happy",
+          "prop": "paper",
+          "hand": "left"
+        }
+      }
+    }
+  ],
+  "subtitles": [
+    {
+      "start": 0,
+      "end": 1.5,
+      "text": "May takdang-aralin si Mara."
+    },
+    {
+      "start": 1.5,
+      "end": 3,
+      "text": "Isang liham para sa mahal niya."
+    },
+    {
+      "start": 3,
+      "end": 4.5,
+      "text": "Araw-araw sa palengke si Papa."
+    },
+    {
+      "start": 4.5,
+      "end": 6,
+      "text": "Pagod, pero laging ngumiti."
+    },
+    {
+      "start": 6,
+      "end": 7.5,
+      "text": "Inihanda niya ang munting liham."
+    },
+    {
+      "start": 7.5,
+      "end": 9,
+      "text": "Tutulungan siya ni Ma’am Nena."
+    },
+    {
+      "start": 9,
+      "end": 10.5,
+      "text": "Sa sakayan, inabot niya ito."
+    },
+    {
+      "start": 10.5,
+      "end": 12,
+      "text": "Para po sa iyo, Papa."
+    },
+    {
+      "start": 12,
+      "end": 13.5,
+      "text": "Binasa niya ang liham."
+    },
+    {
+      "start": 13.5,
+      "end": 15,
+      "text": "Salamat sa lahat, Pa."
+    },
+    {
+      "start": 15,
+      "end": 18,
+      "text": "At muling ngumiti si Papa."
+    }
+  ]
+}

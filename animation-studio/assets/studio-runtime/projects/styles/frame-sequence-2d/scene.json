@@ -1,0 +1,225 @@
+{
+  "style": "frame-sequence-2d",
+  "duration": 6,
+  "fps": 12,
+  "lighting": "golden",
+  "audioMode": "silent",
+  "captions": true,
+  "cast": [
+    {
+      "id": "milo",
+      "name": "Milo",
+      "sequence": {
+        "idle": {
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "projects/styles/frame-sequence-2d/frames/milo-idle-00.png",
+            "projects/styles/frame-sequence-2d/frames/milo-idle-01.png",
+            "projects/styles/frame-sequence-2d/frames/milo-idle-02.png",
+            "projects/styles/frame-sequence-2d/frames/milo-idle-03.png",
+            "projects/styles/frame-sequence-2d/frames/milo-idle-04.png",
+            "projects/styles/frame-sequence-2d/frames/milo-idle-05.png"
+          ]
+        },
+        "walk": {
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "projects/styles/frame-sequence-2d/frames/milo-walk-00.png",
+            "projects/styles/frame-sequence-2d/frames/milo-walk-01.png",
+            "projects/styles/frame-sequence-2d/frames/milo-walk-02.png",
+            "projects/styles/frame-sequence-2d/frames/milo-walk-03.png",
+            "projects/styles/frame-sequence-2d/frames/milo-walk-04.png",
+            "projects/styles/frame-sequence-2d/frames/milo-walk-05.png"
+          ]
+        },
+        "wave": {
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "projects/styles/frame-sequence-2d/frames/milo-wave-00.png",
+            "projects/styles/frame-sequence-2d/frames/milo-wave-01.png",
+            "projects/styles/frame-sequence-2d/frames/milo-wave-02.png",
+            "projects/styles/frame-sequence-2d/frames/milo-wave-03.png",
+            "projects/styles/frame-sequence-2d/frames/milo-wave-04.png",
+            "projects/styles/frame-sequence-2d/frames/milo-wave-05.png"
+          ]
+        },
+        "react": {
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "projects/styles/frame-sequence-2d/frames/milo-react-00.png",
+            "projects/styles/frame-sequence-2d/frames/milo-react-01.png",
+            "projects/styles/frame-sequence-2d/frames/milo-react-02.png",
+            "projects/styles/frame-sequence-2d/frames/milo-react-03.png",
+            "projects/styles/frame-sequence-2d/frames/milo-react-04.png",
+            "projects/styles/frame-sequence-2d/frames/milo-react-05.png"
+          ]
+        },
+        "talk": {
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "projects/styles/frame-sequence-2d/frames/milo-talk-00.png",
+            "projects/styles/frame-sequence-2d/frames/milo-talk-01.png",
+            "projects/styles/frame-sequence-2d/frames/milo-talk-02.png",
+            "projects/styles/frame-sequence-2d/frames/milo-talk-03.png",
+            "projects/styles/frame-sequence-2d/frames/milo-talk-04.png",
+            "projects/styles/frame-sequence-2d/frames/milo-talk-05.png"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ina",
+      "name": "Ina",
+      "sequence": {
+        "idle": {
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "projects/styles/frame-sequence-2d/frames/ina-idle-00.png",
+            "projects/styles/frame-sequence-2d/frames/ina-idle-01.png",
+            "projects/styles/frame-sequence-2d/frames/ina-idle-02.png",
+            "projects/styles/frame-sequence-2d/frames/ina-idle-03.png",
+            "projects/styles/frame-sequence-2d/frames/ina-idle-04.png",
+            "projects/styles/frame-sequence-2d/frames/ina-idle-05.png"
+          ]
+        },
+        "walk": {
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "projects/styles/frame-sequence-2d/frames/ina-walk-00.png",
+            "projects/styles/frame-sequence-2d/frames/ina-walk-01.png",
+            "projects/styles/frame-sequence-2d/frames/ina-walk-02.png",
+            "projects/styles/frame-sequence-2d/frames/ina-walk-03.png",
+            "projects/styles/frame-sequence-2d/frames/ina-walk-04.png",
+            "projects/styles/frame-sequence-2d/frames/ina-walk-05.png"
+          ]
+        },
+        "wave": {
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "projects/styles/frame-sequence-2d/frames/ina-wave-00.png",
+            "projects/styles/frame-sequence-2d/frames/ina-wave-01.png",
+            "projects/styles/frame-sequence-2d/frames/ina-wave-02.png",
+            "projects/styles/frame-sequence-2d/frames/ina-wave-03.png",
+            "projects/styles/frame-sequence-2d/frames/ina-wave-04.png",
+            "projects/styles/frame-sequence-2d/frames/ina-wave-05.png"
+          ]
+        },
+        "react": {
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "projects/styles/frame-sequence-2d/frames/ina-react-00.png",
+            "projects/styles/frame-sequence-2d/frames/ina-react-01.png",
+            "projects/styles/frame-sequence-2d/frames/ina-react-02.png",
+            "projects/styles/frame-sequence-2d/frames/ina-react-03.png",
+            "projects/styles/frame-sequence-2d/frames/ina-react-04.png",
+            "projects/styles/frame-sequence-2d/frames/ina-react-05.png"
+          ]
+        },
+        "talk": {
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "projects/styles/frame-sequence-2d/frames/ina-talk-00.png",
+            "projects/styles/frame-sequence-2d/frames/ina-talk-01.png",
+            "projects/styles/frame-sequence-2d/frames/ina-talk-02.png",
+            "projects/styles/frame-sequence-2d/frames/ina-talk-03.png",
+            "projects/styles/frame-sequence-2d/frames/ina-talk-04.png",
+            "projects/styles/frame-sequence-2d/frames/ina-talk-05.png"
+          ]
+        }
+      }
+    }
+  ],
+  "shots": [
+    {
+      "name": "meet",
+      "start": 0,
+      "end": 2,
+      "world": "street",
+      "lighting": "golden",
+      "camera": "wide",
+      "move": "static",
+      "focus": "milo",
+      "frameActors": [
+        "milo",
+        "ina"
+      ],
+      "actors": {
+        "milo": {
+          "x": -0.65,
+          "z": 0,
+          "action": "walk",
+          "expression": "neutral",
+          "travel": 0.3
+        },
+        "ina": {
+          "x": 0.85,
+          "z": -0.15,
+          "action": "wave",
+          "expression": "happy"
+        }
+      },
+      "caption": "A small kindness.",
+      "cameraDistance": 11.2
+    },
+    {
+      "name": "gift",
+      "start": 2,
+      "end": 4,
+      "world": "street",
+      "lighting": "golden",
+      "camera": "medium",
+      "move": "push",
+      "focus": "milo",
+      "actors": {
+        "milo": {
+          "x": -0.25,
+          "z": 0,
+          "action": "wave",
+          "expression": "happy"
+        },
+        "ina": {
+          "x": 0.85,
+          "z": -0.15,
+          "action": "react",
+          "expression": "surprised"
+        }
+      },
+      "caption": "Hello again.",
+      "frameActors": [
+        "milo",
+        "ina"
+      ],
+      "cameraDistance": 10.8
+    },
+    {
+      "name": "reaction",
+      "start": 4,
+      "end": 6,
+      "world": "room",
+      "lighting": "interior",
+      "camera": "close",
+      "move": "push",
+      "focus": "ina",
+      "actors": {
+        "ina": {
+          "x": 0,
+          "z": 0,
+          "action": "talk",
+          "expression": "happy"
+        }
+      },
+      "caption": "It meant a lot.",
+      "cameraDistance": 3.8
+    }
+  ]
+}

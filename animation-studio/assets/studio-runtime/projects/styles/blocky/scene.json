@@ -1,0 +1,109 @@
+{
+  "style": "blocky",
+  "duration": 6,
+  "fps": 12,
+  "lighting": "golden",
+  "audioMode": "silent",
+  "captions": true,
+  "cast": [
+    {
+      "id": "milo",
+      "name": "Milo",
+      "skin": "#d6a16d",
+      "hair": "#3f3544",
+      "shirt": "#5e9893",
+      "trousers": "#485971"
+    },
+    {
+      "id": "ina",
+      "name": "Ina",
+      "skin": "#be8b67",
+      "hair": "#473e38",
+      "shirt": "#c87e66",
+      "trousers": "#6f5d76"
+    }
+  ],
+  "shots": [
+    {
+      "name": "meet",
+      "start": 0,
+      "end": 2,
+      "world": "street",
+      "lighting": "golden",
+      "camera": "wide",
+      "move": "static",
+      "focus": "milo",
+      "frameActors": [
+        "milo",
+        "ina"
+      ],
+      "actors": {
+        "milo": {
+          "x": -0.65,
+          "z": 0,
+          "action": "walk",
+          "expression": "neutral",
+          "travel": 0.3
+        },
+        "ina": {
+          "x": 0.85,
+          "z": -0.15,
+          "action": "wave",
+          "expression": "happy"
+        }
+      },
+      "caption": "A small kindness.",
+      "cameraDistance": 11.2
+    },
+    {
+      "name": "gift",
+      "start": 2,
+      "end": 4,
+      "world": "street",
+      "lighting": "golden",
+      "camera": "medium",
+      "move": "push",
+      "focus": "milo",
+      "actors": {
+        "milo": {
+          "x": -0.25,
+          "z": 0,
+          "action": "offer",
+          "expression": "happy"
+        },
+        "ina": {
+          "x": 0.85,
+          "z": -0.15,
+          "action": "react",
+          "expression": "surprised"
+        }
+      },
+      "caption": "A note for you.",
+      "frameActors": [
+        "milo",
+        "ina"
+      ],
+      "cameraDistance": 10.8
+    },
+    {
+      "name": "reaction",
+      "start": 4,
+      "end": 6,
+      "world": "room",
+      "lighting": "night",
+      "camera": "close",
+      "move": "push",
+      "focus": "ina",
+      "actors": {
+        "ina": {
+          "x": 0,
+          "z": 0,
+          "action": "talk",
+          "expression": "happy"
+        }
+      },
+      "caption": "It meant a lot.",
+      "cameraDistance": 3.8
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+# Cartoon Animation Studio
+
+Give the AI agent a script and narration/audio plus optional music and SFX; the Animation Studio skill owns story planning, assets, direction, caption alignment, preview, final MP4 rendering and QA. The desktop app is an optional project viewer. One portable Agent Skill routes between original procedural animation presets. Shared workflow covers scene planning, directing, rendering and encoded-video review, with no paid video-generation API required. The renderer is local and does not contain an embedded model.
+
+## Windows local installer
+
+Extract the installer ZIP and double-click `Install Animation Studio.cmd`. It installs the app in `Documents/Animation Studio` under your Windows profile, copies Agent Skills into the local skill folders, creates an optional Animation Studio desktop shortcut, and checks the local engine. The viewer can be opened on demand. Choose a project and use **Preview stills** or **Render MP4**. No GitHub clone is required. `Repair Animation Studio.cmd` checks and repairs missing libraries. The installer builder is `python scripts/build-local-release.py --out <filename.zip>`; run `npm ci` before bundling dependencies.
+
+## Normal chat production
+
+Attach your script and audio in an AI conversation and say: **Use animation-studio. Make a complete original cartoon from this script and narration.** The agent measures the narration and offers a [production choice card](.agents/skills/animation-studio/references/creative-brief.md) for duration, cartoon style, directing, lighting/shadows, sound treatment and delivery, unless choices are already supplied. It then prepares the local job, authors the scene and multi-track sound plan, renders and delivers the video. You do not need to open the viewer or choose settings. The agent uses the [intake workflow](.agents/skills/animation-studio/references/intake.md).
+
+## Start from source
+
+Requires Node.js, Python 3 with Pillow, FFmpeg/FFprobe and Chromium for Playwright. Run from the checkout:
+
+```sh
+npm ci
+npx playwright install chromium
+npm start
+```
+
+Open http://127.0.0.1:5200 and select a cartoon style. Inspect reusable cast, sets, poses, expressions, shot, camera movement and lighting. Use the desktop export panel to render a saved silent project, view the completed video and open the actual QA report. The original demo is preserved. On Windows, set `PLAYWRIGHT_SKIP_BROWSER_GC=1` when installing Chromium if you need to preserve other versions. Set `STUDIO_PYTHON` if your Python executable has a nonstandard name.
+
+## Cartoon styles
+
+- 2D stick and illustrated cutout using orthographic sets.
+- 2D registered frame-sequence animation with artist-authored image support and 60 original demo drawings.
+- 2.5D illustrated puppets in 3D sets, with directional cast shadows.
+- Faceted low-poly, original game-inspired blocky and voxel 3D.
+- Cel-shaded, clay-inspired and rounded 3D prototypes.
+
+Seven reusable sets (street, room, court, school, market, office, terminal), up to four characters, 18 actions, nine expressions, eight carried props, five lighting presets, ten camera presets and seven camera moves. Rigged styles include within-shot acting beats, planted-foot IK, single-prop handoffs, outfits, hairstyles, and manual mouth cues. Close shots and inserts check the intended subject. Detailed studio-quality rigs, cloth physics, realistic people and automatic phoneme lip sync are outside these procedural prototypes.
+
+[Research and references](RESEARCH.md) · [Canonical Agent Skill](.agents/skills/animation-studio/SKILL.md) · [Style reference](.agents/skills/animation-studio/references/styles.md) · [Scene schema](.agents/skills/animation-studio/references/production.md).
+
+## Agent compatibility
+
+The same `animation-studio` Agent Skill includes the [unified options](.agents/skills/animation-studio/references/options.md) for all styles, lighting, shadows, camera, acting and outputs. A self-contained portable package can be built with `python scripts/build-agent-skill.py --out animation-studio.zip`. Extract the skill folder into the target agent's supported skill location, then invoke the skill with script and narration. Its `scripts/ensure-runtime.mjs` locates or installs the included engine without a GitHub clone. See [portable setup](.agents/skills/animation-studio/references/portability.md).
+
+- Codex and Google Antigravity: `.agents/skills/animation-studio/SKILL.md`, with `AGENTS.md` for repository routing.
+- Claude Code: `.claude/skills/animation-studio/SKILL.md` links to the canonical workflow; `CLAUDE.md` supplies repository routing.
+- Other agents: explicitly read the canonical `SKILL.md` and use the same CLI. A compatible runtime, dependencies, and tool permissions are required. The renderer is independent of the agent vendor.
+
+Keep the canonical manifest and references together. From the checkout run `node scripts/install-skill.mjs all` to install shared global `.agents`, Codex and Claude skill copies with an installation-local checkout locator. Use `codex`, `agents` or `claude` to select one target. Re-run it after updating the repository. Alternatively open the repository directly, or set `STUDIO_ROOT`. The HTTP server binds to loopback.
+
+## Render and review
+
+```sh
+npm run check
+node src/verify-styles.mjs
+node src/verify-production.mjs
+node src/render-all-styles.mjs --width 270 --height 480
+node src/render.mjs --plan projects/styles/illustrated-25d/scene.json --out output/style-demo --width 270 --height 480 --stills-only
+node src/render.mjs --plan projects/styles/illustrated-25d/scene.json --out output/style-demo --repair
+```
+
+For production use `projects/<slug>/scene.json` and a unique output. `--voice path/to/audio.wav` is required for voiceover mode and must match scene duration. Default resolution is 540×960; use `--width 1080 --height 1920` for full vertical. Try `--gpu` for the normal Chromium backend and benchmark before long renders. Output stages create preview, technical reports, H.264 MP4, AAC if provided, visible captions and timed SRT if enabled, and an encoded contact sheet. Original demo remains compatible with `npm run preview` and `node src/render.mjs --repair`.
+
+Inspect actual visuals and motion alongside technical QA. Optional `--music` and `--sfx` mix supplied tracks with the narration. Speech generation and automatic phoneme alignment require external tools.
+
+Dependencies are locked. [Three.js](https://threejs.org/docs/) · [Playwright](https://playwright.dev/docs/library) · [Agent Skills standard](https://agentskills.io/home).
+
+## Preview galleries
+
+[Style gallery](docs/style-gallery.jpg), [camera/lighting gallery](docs/direction-gallery.jpg), [story gallery](docs/story-gallery.jpg), and [actual demo MP4s](docs/demos/) show local renderer output. The original demo clips are silent.
+
+
+[Verification report](docs/verification.md) records actual tests, visual findings and cross-agent limits.
+
+The original [Ang Munting Liham](projects/story-demo/brief.md) plan demonstrates the story workflow. Preview it with `node src/render.mjs --plan projects/story-demo/scene.json --out output/story-demo --width 360 --height 640 --stills-only`.
