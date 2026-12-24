@@ -11,6 +11,16 @@ const params=new URLSearchParams(location.search);
 const renderMode=params.has('render');
 if(renderMode)document.body.classList.add('render');
 const plan=await fetch(params.get('plan')||'/projects/styles/illustrated-25d/scene.json').then(r=>{if(!r.ok)throw new Error('Cannot load scene');return r.json();});
+// Apply temporary wardrobe edits before constructing the render rigs.
+const costumes=window.frameElement?.dataset.costumes;
+if(costumes&&params.has('render')){
+  const edits=JSON.parse(costumes);
+  for(const [i,actor] of plan.cast.entries()){
+    if(actor.sequence)continue;
+    const {shirt,hairStyle,outfit}=edits[i];
+    Object.assign(actor,{shirt,hairStyle,outfit});
+  }
+}
 const profile=styles[plan.style];
 const allowedColor=c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c);
 const finite=Number.isFinite;

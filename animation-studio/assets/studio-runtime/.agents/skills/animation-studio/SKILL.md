@@ -5,6 +5,10 @@ description: Start a cartoon project with an interactive style and duration menu
 
 # Cartoon Animation Studio — script + audio to finished cartoon
 
+## Web production on the user's computer
+
+When the user requests the browser app or wants to watch character design, editing or rendering, resolve the installed studio and run `node scripts/start-local.mjs --no-browser` from it. Share its local start URL. The page accepts a script plus optional supplied narration, music and effects and runs the complete local production when Start production is pressed. No copy-to-chat step is necessary. The planner uses timed phrase and keyword matching with the local styles and sets. For a request to direct a bespoke story yourself, use the agent workflow below. Keep any user-supplied files local. User projects and outputs are excluded from portable archives.
+
 ## Start here on invocation
 
 When the user selects this skill, sends Start, /animation-studio, Simulan, or asks for a new cartoon, immediately open the initial choices in chat. A bare invocation is enough. This takes priority over the default settings and file intake below. Skip this setup for installation checks, existing-project tasks, or fully delegated jobs.

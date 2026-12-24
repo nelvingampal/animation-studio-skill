@@ -16,10 +16,22 @@ export async function serve(port=0,{control=false}={}){
     try{
       const route=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
       if(api&&await api(req,res,route))return;
+      if(route.startsWith('/projects/web-') && !/^\/projects\/web-[0-9a-f-]{36}\/scene\.json$/.test(route)){
+        res.writeHead(404).end();return;
+      }
+      if(control&&route==='/'&&!req.url.includes('?')){
+        res.writeHead(302,{Location:'/src/start.html','Cache-Control':'no-store'}).end();
+        return;
+      }
       const safe=route==='/'?'/index.html':route;
       if(!['GET','HEAD'].includes(req.method)||!ALLOWED.some(prefix=>prefix.endsWith('/')?safe.startsWith(prefix):safe===prefix)){res.writeHead(404).end('Not found');return;}
       const filename=await realpath(path.resolve(ROOT,'.'+safe));
       const relative=path.relative(actualRoot,filename);
+      const normalized=relative.split(path.sep).join('/').toLowerCase();
+      if((normalized.startsWith('output/web-')&& !/^output\/web-[a-f0-9-]{36}\/v[0-9]+\/(?:actor-[0-3]\.jpg|scene\.json|captions\.srt|video\.mp4|qa\.json|preview-sheet\.jpg|(?:frames|stills)\/f[0-9]{5}\.jpg)$/.test(normalized))||
+         (normalized.startsWith('projects/web-')&&!/^projects\/web-[a-f0-9-]{36}\/scene\.json$/.test(normalized))){
+        res.writeHead(404).end();return;
+      }
       if(relative.startsWith('..')||path.isAbsolute(relative)){res.writeHead(403).end();return;}
       const info=await stat(filename);if(!info.isFile()){res.writeHead(404).end('Not found');return;}
       const headers={'Content-Type':types[path.extname(filename).toLowerCase()]||'application/octet-stream','Cache-Control':'no-store','Accept-Ranges':'bytes'};

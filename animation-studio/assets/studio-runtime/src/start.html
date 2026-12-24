@@ -3,45 +3,90 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Start · Animation Studio</title>
+  <title>Animation Studio • Production</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="./start.css">
 </head>
 <body>
-  <header><strong>Animation Studio</strong><a href="/?plan=/projects/story-demo/scene.json">Open viewer ↗</a></header>
+  <header><nav>
+    <a href="/src/start.html" class="brand"><span class="mark" data-icon="studio"></span>Animation Studio</a>
+    <div class="navlinks">
+      <span class="local"><i></i> Local renderer</span>
+      <button type="button" id="library"><span data-icon="folder"></span>Projects</button>
+      <a href="/src/start.html" class="new" hidden>+ New project</a>
+    </div>
+  </nav></header>
+  <dialog id="saved"><div class="bar"><h2>Projects</h2><button id="dismiss" aria-label="Close">×</button></div><div id="history"></div></dialog>
   <main>
-    <h1>Anong cartoon ang gagawin natin?</h1>
-    <p>Piliin ang style at haba. Puwede mong ipaubaya sa agent ang iba.</p>
     <form id="choices">
-      <fieldset>
-        <legend>Cartoon style</legend>
-        <div id="styles"></div>
-      </fieldset>
-      <fieldset>
-        <legend>Gaano kahaba?</legend>
-        <div id="lengths"></div>
-        <div id="exact" hidden>
-          <label>Minuto<input type="number" id="minutes" min="0" step="1" value="1" required></label>
-          <label>Segundo<input type="number" id="seconds" min="0" max="59" step="1" value="0" required></label>
-        </div>
-      </fieldset>
-      <details>
-        <summary>Camera, lighting, shadows, audio at format</summary>
-        <div id="settings"></div>
-        <label>Reference o ibang request (optional)
-          <textarea id="notes" rows="2" placeholder="Halimbawa, slow push sa mukha ni Nanay sa ending."></textarea>
-        </label>
-      </details>
-      <div class="actions">
-        <button type="submit" id="copy">Copy para sa agent</button>
-        <span role="status" id="feedback"></span>
+      <div class="intro">
+        <div><h1>New animation</h1><p>Piliin ang cartoon style, ilagay ang kuwento, at panoorin ang paggawa ng video.</p></div>
+        <button id="sample" type="button"><span data-icon="play"></span>Try a sample story</button>
       </div>
-      <div id="handoff" hidden>
-        <label>I-paste sa chat ng agent. I-attach doon ang script at audio mo.
-          <textarea readonly id="message" rows="6"></textarea>
-        </label>
+      <div class="layout">
+        <div class="stack">
+          <section>
+            <div class="bar"><h2><span class="badge">1</span>Cartoon style</h2><span class="hint" id="styleName"></span></div>
+            <div id="styles"></div>
+          </section>
+          <section>
+            <h2><span class="badge">2</span>Duration</h2>
+            <div id="lengths"></div>
+            <div id="exact" hidden>
+              <label>Minuto<input type="number" id="minutes" min="0" max="5" step="1" value="1" required></label>
+              <label>Segundo<input type="number" id="seconds" min="0" max="59" step="1" value="0" required></label>
+            </div>
+            <p id="timing" class="hint"></p>
+          </section>
+          <details>
+            <summary><span data-icon="sliders"></span>Camera, lighting & output<span class="chev">⌄</span></summary>
+            <div id="settings" class="fields"></div>
+          </details>
+        </div>
+        <section class="sources">
+          <h2><span class="badge">3</span>Script & sound</h2>
+          <label>Project title<input name="title" maxlength="70" placeholder="Untitled story"></label>
+          <div class="bar"><label for="script">Story script</label><label class="textLink" for="scriptFile">Import .txt<input type="file" class="native" id="scriptFile" accept=".txt,.md,text/plain"></label></div>
+          <textarea required id="script" name="script" maxlength="30000" placeholder="I-paste ang script dito…&#10;&#10;Milo: Ma, may sulat ako.&#10;Nanay: Para sa akin?"></textarea>
+          <div class="bar hint"><span id="words">0 words</span><span id="estimate"></span></div>
+          <div id="tracks"></div>
+          <p id="soundHint" class="hint">Drag, paste or click to attach audio • 96 MB total</p>
+          <p role="alert" id="error" hidden></p>
+          <button type="submit" id="produce" class="primary"><span data-icon="play"></span>Start production</button>
+          <small>Script only? Makakagawa ka ng silent cartoon na may captions.</small>
+        </section>
       </div>
     </form>
+    <article id="production" hidden>
+      <div class="intro"><div><h1 id="title"></h1><p id="spec"></p></div><span id="state"></span></div>
+      <section class="tracker">
+        <ol id="steps"></ol>
+        <progress id="progress" max="100"></progress>
+        <div class="bar"><strong id="activity" role="status"></strong><span id="frames" class="hint"></span></div>
+        <p id="issue" hidden role="alert"></p>
+      </section>
+      <div class="work">
+        <section class="monitor">
+          <div class="bar"><h2 id="screenTitle">Production monitor</h2><button type="button" id="live" hidden>Follow render</button></div>
+          <div id="screen">
+            <div id="waiting">Preparing your story…</div>
+            <img id="renderImage" alt="Rendered frame" hidden>
+            <video id="final" controls playsinline hidden></video>
+          </div>
+          <div id="downloads" hidden></div>
+          <div id="tape"></div>
+          <div class="bar"><span id="shotInfo" class="hint"></span><button id="watch" hidden>Play shot</button></div>
+        </section>
+        <section id="editor">
+          <div class="bar"><h2>Editing desk</h2><span id="version" class="hint"></span></div>
+          <div id="tabs"></div>
+          <div id="inspector"></div>
+          <p id="editNote" class="hint"></p>
+          <button id="again" class="primary" hidden>Render new version</button>
+        </section>
+      </div>
+      <details id="events"><summary>Production log<span class="chev">⌄</span></summary><ul id="activityList"></ul></details>
+    </article>
   </main>
   <script type="module" src="./start.js"></script>
 </body>

@@ -1,11 +1,17 @@
 # Cartoon Animation Studio
 
-## Start a cartoon
+## Produce on the web • v0.8
 
-Invoke `animation-studio` in a new agent chat and send **Start** to see the style and duration menu before attaching anything. Choose lighting, camera, audio and format or say “ikaw na bahala”. Attach the script and narration after choosing. On Windows, **Start Animation Studio.cmd** opens the same choices as a form. Copy the resulting message into your local agent chat with the files. The viewer remains available through **Open viewer**.
+1. Sa laptop, buksan ang **Start Animation Studio.cmd**. Lalabas ang production workspace sa browser. Sa sample, click **Try a sample story** then **Start production**.
+2. Piliin ang cartoon style at haba. I-paste ang script o i-import ang text. Use speaker names on separate lines, e.g. `Milo: Ma, may sulat ako.` and `Nanay: Para sa akin?`. Upload a narration or an existing final mix. Add individual sound effects or music you have supplied. If the recording already includes those effects, just use the finished mix. Without audio, the renderer delivers a silent cartoon.
+3. Click **Start production** once. Watch the character portraits, storyboard stills, shot thumbnails, real rendered frames, encoding and checks. Open **Cast** to customize supported characters. Click a shot to edit its location, camera, action and lighting. **Audio** edits cue timing and levels. **Script** edits caption text.
+4. Get the MP4 and optional SRT in the same page. **Render new version** saves another cut and keeps earlier exports. Reopen a saved production via **Projects** after refreshing the browser.
 
+The browser talks to the renderer on this computer over loopback. Keep the laptop awake and the local service running during production. Scripts and uploaded media stay in the local studio. Project records live in `projects/web-<id>/` and exports in `output/web-<id>/v<version>/`. One production runs at a time, up to 5 minutes and 96 MB of uploads. The local storyboard uses script cues, timed phrases and the existing rigs and sets. It can misinterpret a line, so use the inspector to adjust staging. When voice alignment is estimated, listen through the cut before publishing. The technical checks cover the encoded file. Web rendering runs in a desktop browser on the computer with the local engine installed.
 
-Give the AI agent a script and narration/audio plus optional music and SFX; the Animation Studio skill owns story planning, assets, direction, caption alignment, preview, final MP4 rendering and QA. The desktop app is an optional project viewer. One portable Agent Skill routes between original procedural animation presets. Shared workflow covers scene planning, directing, rendering and encoded-video review, with no paid video-generation API required. The renderer is local and does not contain an embedded model.
+## Agent chat
+
+Invoke `animation-studio` and send **Start** for a guided chat workflow. Use the web form directly when you prefer to paste a script and watch the local render.
 
 ## Windows local installer
 

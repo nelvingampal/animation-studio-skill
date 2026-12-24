@@ -1,3 +1,4 @@
+import {productionApi} from './production.mjs';
 import {readdir,readFile,stat} from 'node:fs/promises';
 import path from 'node:path';
 import {randomUUID} from 'node:crypto';
@@ -18,6 +19,7 @@ async function accessible(file){try{return (await stat(file)).isFile();}catch{re
 
 export function createDesktopApi(root,version){
   const jobs=new Map();let running=null;
+  const stories=productionApi(root,()=>Boolean(running));
   async function projects(){
     const result=[];
     const candidates=[...Object.keys(styles).map(id=>`projects/styles/${id}/scene.json`),'projects/story-demo/scene.json','projects/direction-demo/scene.json','projects/demo/scene.json'];
@@ -36,7 +38,7 @@ export function createDesktopApi(root,version){
   }
   const publicJob=job=>({id:job.id,mode:job.mode,status:job.status,progress:job.progress,message:job.message,log:job.log.slice(-4500),outputs:job.outputs||null});
   async function startRender(request){
-    if(running)throw new Error('A render is already running. Wait for it to finish.');
+    if(running||stories.busy())throw new Error('A render is already running. Wait for it to finish.');
     const selected=(await projects()).find(p=>p.plan===request.plan);
     if(!selected)throw new Error('Select a supported local project.');
     if(!['preview','mp4'].includes(request.mode))throw new Error('Choose Preview or MP4.');
@@ -72,6 +74,17 @@ export function createDesktopApi(root,version){
     if(!route.startsWith('/api/'))return false;
     const host=req.headers.host||'';
     if(!/^(127\.0\.0\.1|localhost)(:\d+)?$/.test(host)){json(res,403,{error:'Local host required.'});return true;}
+    if(/^\/api\/stories(?:\/[^/]+)?$/.test(route)){
+      if(req.headers.origin && req.headers.origin!=='http://'+host){
+        json(res,403,{error:'Open Animation Studio on this computer.'});
+        return true;
+      }
+      try{
+        const result=await stories.handle(req,route);
+        json(res,req.method==='GET'?200:202,result);
+      }catch(error){json(res,400,{error:error.message});}
+      return true;
+    }
     if(req.method==='GET'&&route==='/api/health'){json(res,200,{app:'animation-studio',version,root});return true;}
     if(req.method==='GET'&&route==='/api/projects'){json(res,200,await projects());return true;}
     if(req.method==='GET'&&route==='/api/current-job'){json(res,200,running?publicJob(jobs.get(running)):null);return true;}

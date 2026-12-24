@@ -23,7 +23,7 @@ function valid(root){
   if(!isStudio(root))return false;
   const manifest=JSON.parse(readFileSync(path.join(root,'package.json'),'utf8'));
   const [major,minor]=manifest.version.split('.').map(Number);
-  return (major>0||minor>=7)&&['prepare-brief.py','render-project.mjs','mix-sound.py'].every(f=>existsSync(path.join(root,'scripts',f)));
+  return (major>0||minor>=8)&&['prepare-brief.py','render-project.mjs','mix-sound.py'].every(f=>existsSync(path.join(root,'scripts',f)));
 }
 function findAncestor(start){let dir=path.resolve(start);while(true){if(isStudio(dir))return dir;const parent=path.dirname(dir);if(parent===dir)return null;dir=parent;}}
 function existing(){

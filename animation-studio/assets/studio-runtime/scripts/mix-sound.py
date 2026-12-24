@@ -43,7 +43,9 @@ def main():
     duration=number(intake['duration'],'target duration',.01,3600)
     lead=number(intake.get('leadSeconds',0),'narration start',0,duration)
     if lead+intake['measuredAudioDuration']>duration+.05:raise ValueError('The timeline would trim the original narration.')
-    voice=source_file(project,intake['narration'],intake['audioSha256'])
+    voice=source_file(project,intake['narration'],intake['audioSha256']) if intake['narration'] else None
+    if not voice and intake.get('audioMode')!='silent':
+        raise ValueError('The narration file is required for this voice project.')
     assets={a['id']:a for a in intake.get('audioAssets',[])}
     planpath=Path(args.sound_plan).resolve(strict=True) if args.sound_plan else project/'sound-plan.json'
     if planpath.exists():
@@ -56,6 +58,12 @@ def main():
     voice_gain=number(plan.get('voiceGain',1),'voice gain',0.1,2.0)
     duck=plan.get('musicDucking',True)
     if not isinstance(duck,bool):raise ValueError('musicDucking must be boolean.')
+    if not voice:
+        if not cues:raise ValueError('Supply an audio cue before mixing an effects-only story.')
+        duck=False
+        voice_gain=0
+        first=assets[cues[0]['asset']]
+        voice=source_file(project,first['path'],first['sha256'])
     command=['ffmpeg','-hide_banner','-loglevel','error','-y','-i',str(voice)]
     d=stamp(duration);filters=[];music=[];effects=[];details=[];used=set()
     audio_format='aresample=48000,aformat=channel_layouts=stereo'

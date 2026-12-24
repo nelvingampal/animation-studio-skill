@@ -58,6 +58,19 @@ try {
   page.on('pageerror',error=>pageErrors.push(String(error)));
   page.on('response',r=>{if(r.status()>=400)pageErrors.push(`HTTP ${r.status()} ${r.url()}`);});
   await open(planPath);
+  if(argv.includes('--portraits')){
+    for(const [index,actor] of plan.cast.entries()){
+      await page.evaluate(id=>{
+        const button=[...document.querySelectorAll('#assets button')].find(b=>b.textContent===id);
+        if(!button)throw new Error('Actor preview unavailable: '+id);
+        button.click();
+        window.studio.renderFrame(0);
+      },actor.id);
+      await page.locator('#stage').screenshot({path:path.join(output,'actor-'+index+'.jpg'),type:'jpeg',quality:90});
+      console.log('Portrait '+index);
+    }
+    await open(planPath);
+  }
   let report=await preflight(),resolvedPath=planPath;
   const repairs=[];
   for(let attempt=0;argv.includes('--repair')&&report.failures.length&&attempt<2;attempt++) {
@@ -84,6 +97,7 @@ try {
     const state=await page.evaluate(f=>window.studio.renderFrame(f),f);
     const filename=`f${String(f).padStart(5,'0')}.jpg`;
     await page.locator('#stage').screenshot({path:path.join(stillDir,filename),type:'jpeg',quality:92});
+    console.log('Still '+f);
     samples.push({...state,time:f/plan.fps,file:filename});
   }
   await writeFile(path.join(output,'stills.json'),JSON.stringify(samples,null,2));
@@ -99,13 +113,14 @@ try {
     for(let f=0;f<total;f++) {
       await page.evaluate(f=>window.studio.renderFrame(f),f);
       await page.locator('#stage').screenshot({path:path.join(frames,`f${String(f).padStart(5,'0')}.jpg`),type:'jpeg',quality:94});
-      if(f%plan.fps===0) console.log(`Rendering ${f}/${total} frames`);
+      if(f%Math.max(1,Math.floor(plan.fps/3))===0) console.log(`Rendering ${f}/${total} frames`);
     }
     if(pageErrors.length) throw new Error(pageErrors.join('\n'));
     const mp4=path.join(output,'video.mp4');
     const args=['-hide_banner','-loglevel','error','-y','-framerate',String(plan.fps),'-i',path.join(frames,'f%05d.jpg')];
     args.push(...audioArguments({voice,music,sfx,duration:total/plan.fps,musicLevel,sfxLevel}));
     args.push('-frames:v',String(total),'-c:v','libx264','-preset','fast','-crf','18','-pix_fmt','yuv420p','-movflags','+faststart',mp4);
+    console.log('Encoding video');
     const encode=spawnSync('ffmpeg',args,{encoding:'utf8',windowsHide:true});
     if(encode.status!==0) throw new Error(encode.stderr);
     await writeFile(path.join(output,'render.json'),JSON.stringify({planPath:resolvedPath,width,height,fps:plan.fps,frames:total,duration:plan.duration,audioMode:plan.audioMode,captionMode:plan.captions?'visible':'off',captionFile:captionFile?'captions.srt':null,mix:{music:!!music,sfx:!!sfx},repairs,pageErrors,visualReview:'pending'},null,2));

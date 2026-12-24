@@ -1,12 +1,17 @@
 # Animation Studio Skill
 
-## Start
+## Produce on the web • v0.8
 
-Sa bagong chat, piliin ang **animation-studio** at i-send ang **Start**. Puwede ka nang pumili ng cartoon style, duration, camera, lighting, shadows at audio bago mag-attach ng script o narration. Halimbawa, “Low-poly, 1 minute, golden hour, ikaw na sa iba.”
+1. Sa laptop, buksan ang **Start Animation Studio.cmd**. Lalabas ang production workspace sa browser. Sa sample, click **Try a sample story** then **Start production**.
+2. Piliin ang cartoon style at haba. I-paste ang script o i-import ang text. Use speaker names on separate lines, e.g. `Milo: Ma, may sulat ako.` and `Nanay: Para sa akin?`. Upload a narration or an existing final mix. Add individual sound effects or music you have supplied. If the recording already includes those effects, just use the finished mix. Without audio, the renderer delivers a silent cartoon.
+3. Click **Start production** once. Watch the character portraits, storyboard stills, shot thumbnails, real rendered frames, encoding and checks. Open **Cast** to customize supported characters. Click a shot to edit its location, camera, action and lighting. **Audio** edits cue timing and levels. **Script** edits caption text.
+4. Get the MP4 and optional SRT in the same page. **Render new version** saves another cut and keeps earlier exports. Reopen a saved production via **Projects** after refreshing the browser.
 
-Sa Windows, buksan ang **Start Animation Studio.cmd** para makita ang 10 cartoon previews. Piliin ang haba at i-click ang **Copy para sa agent**. I-paste sa chat kasama ng files mo. Para sa lumang preview at export controls, gamitin ang **Open viewer**.
+The browser talks to the renderer on this computer over loopback. Keep the laptop awake and the local service running during production. Scripts and uploaded media stay in the local studio. Project records live in `projects/web-<id>/` and exports in `output/web-<id>/v<version>/`. One production runs at a time, up to 5 minutes and 96 MB of uploads. The local storyboard uses script cues, timed phrases and the existing rigs and sets. It can misinterpret a line, so use the inspector to adjust staging. When voice alignment is estimated, listen through the cut before publishing. The technical checks cover the encoded file. Web rendering runs in a desktop browser on the computer with the local engine installed.
 
-**Ibigay ang script at narration.** Puwede ring magdagdag ng music, SFX at reference video. Susukatin ng agent ang audio, magrerekomenda ng duration, cartoon style, camera at lighting, at hihintayin ang pili mo. Puwede mo ring sabihin na “ikaw na bahala.”
+## Agent chat
+
+Invoke `animation-studio` and send **Start** for a guided chat workflow. Use the web form directly when you prefer to paste a script and watch the local render.
 
 [Download the portable skill](https://github.com/nelvingampal/animation-studio-skill/releases/latest/download/animation-studio.zip) · [Watch Sulat ni Milo](sample/Sulat%20ni%20Milo.mp4) · [Read the skill](animation-studio/SKILL.md)
 
@@ -44,4 +49,4 @@ For a full production, the agent synchronizes your voice, places supplied music 
 
 [10 styles and camera options](animation-studio/references/options.md) · [Production choices](animation-studio/references/creative-brief.md) · [Source studio](https://github.com/nelvingampal/animation-studio)
 
-Version 0.6.0 · Source revision cb544b0
+Version 0.8.0
