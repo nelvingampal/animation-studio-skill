@@ -266,3 +266,32 @@ main{padding-top:24px}
 #beats .beatText small{font-size:11px;color:var(--muted)}
 #mainCategory,#quickFields,#quickFields label,#quickFields select{min-width:0}
 #phaseInputs [hidden],.writing .brief [hidden]{display:none!important}
+
+#topicPicker{margin-top:18px;margin-bottom:20px;border-bottom:1px solid var(--line);padding-bottom:17px}
+#topicPicker h3,.scriptHeading{font-weight:650;font-size:15px;letter-spacing:-.15px}
+#topicChoice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:10px 0 16px}
+#topicChoice button{padding:13px 6px;border-radius:12px;white-space:normal;background:#fff;color:#3e3b54;display:grid;gap:4px;align-content:center;line-height:1.28;min-width:0}
+#topicChoice button b{font-size:14px;font-weight:650}
+#topicChoice button small{font-size:12px;color:var(--muted);font-weight:450}
+#topicChoice button[aria-pressed=true]{background:#f2eeff;color:#5633bb;border-color:#7751dc;box-shadow:0 0 0 1px #7751dc}
+#topicChoice button[aria-pressed=true] small{color:#5f4f94}
+#topicPicker :is(textarea,select){display:block;width:100%;margin-top:6px}
+#topicCategory select{min-width:0;max-width:100%}
+#topicCategory{margin-bottom:13px;min-width:0}
+#ownTopic textarea,#topicSeed{min-height:76px}
+#topicAssist .check{margin:10px 0 14px;font-size:12px}
+#ideaPrivacy{display:block;color:var(--muted);font-size:12px;margin-top:7px}
+#topicPicker #ideas{width:100%;padding:11px}
+#ideaStatus,#topicPicked{font-size:13px;background:#f0ebff;color:#5237a5;border-radius:9px;padding:10px 12px;overflow-wrap:anywhere;margin:11px 0 0}
+#topicPicked{color:#116643;background:#e7f9ee}
+#topicPicker .pickTopic{font-size:13px;background:#f1edff;color:#582dba;margin-top:10px;border-color:#e2dafe;padding:7px 12px}
+#ideaList{overflow-y:auto;max-height:470px;scrollbar-width:thin;scroll-margin-top:85px}
+#ideaList:empty{display:none}
+#ideaList h3{margin-top:16px}
+#ideaList section{overflow-wrap:anywhere;padding:13px 15px;margin:10px 0;border:1px solid var(--line)}
+#ideaList small{display:block;color:#68617c;font-size:12px}
+#topicPicker #ideaList a{color:#5f3bc9}
+.brief #mode{margin:9px 0 17px}
+#pickAngles{font-size:12px;justify-self:start}
+#ownTopic label,#topicAssist label{font-weight:600}
+@media(max-width:480px){#topicChoice button b{font-size:13px}#topicChoice button small{font-size:11px}}

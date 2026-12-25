@@ -43,10 +43,40 @@ function clean(){
 }
 let story=clean(),mode='own',step=0,busy=false,restoreSnapshot=null,activeTab='voice',operation=0;
 let catalog=[],writer=false;
+const topicAI=()=>by('aiTopic').getAttribute('aria-pressed')==='true';
+function chooseSource(ai){
+  by('aiTopic').setAttribute('aria-pressed',String(ai));
+  by('myTopic').setAttribute('aria-pressed',String(!ai));
+  by('ownTopic').hidden=ai;
+  by('pickAngles').hidden=ai||mode==='full';
+  category.options[0].text=ai?'Kahit anong category':'Auto from topic';
+  by('topicAssist').hidden=!ai;
+  by('ideaList').replaceChildren();
+  if(ai&&story.topicCards?.length)showIdeas(story.topicCards,true);
+  by('ideaList').hidden=!by('ideaList').children.length;
+  by('ideas').textContent=story.topicCards?.length?'Suggest 10 more topics':'Suggest 10 topics';
+  by('topicPicked').hidden=ai||!story.pickedTitle;
+  by('topicPicked').textContent=story.pickedTitle?'Napili mo: '+story.pickedTitle:'';
+  if(!ai)signal('ideaStatus','');
+  if(ai&&story.topicCards?.length)signal('ideaStatus','Mga naunang mungkahi • pumili o humingi ng panibagong listahan.');
+  signal('writerStatus','');
+}
+by('myTopic').onclick=()=>{
+  if(topicAI())chooseSource(false);
+  by('topic').focus();
+};
+by('aiTopic').onclick=()=>{
+  if(!topicAI())chooseSource(true);
+  by('topicSeed').focus();
+};
+by('topicSeed').oninput=()=>{
+  story.seed=by('topicSeed').value;
+  signal('ideaStatus','');
+  persist();
+};
 const phases=['Channel identity','Category','Duration','Language','Narration style','Topic ideas','Story format','Review brief'];
 const identity=['Character or narrator','Personality','Tone','Vocabulary / catchphrase','Series format','Audience'];
 const identityFields=identity.map((name,i)=>make('host'+i,name,null,'',{maxLength:180}));
-
 
 function persist(){
   try{
@@ -74,6 +104,10 @@ function restore(value){
   if(!story.key)story.key=crypto.randomUUID();
   activeTab='voice';
   by('topic').value=story.topic||'';
+  by('topicSeed').value=story.seed||'';
+  by('ideaResearch').checked=false;
+  signal('ideaStatus','');
+  chooseSource(false);
   by('sources').value=story.references||'';
   by('isFiction').checked=story.fiction||false;
   by('webResearch').checked=enabled()&&story.research||false;
@@ -89,7 +123,6 @@ function restore(value){
   category.value=story.category||'';
   countField.value=story.count||3;
   identityFields.forEach((f,i)=>f.value=story.profile?.[i]||'');
-  by('ideaList').replaceChildren();
   restoreSnapshot=null;
   by('restore').disabled=true;
   signal('writerStatus','');signal('deliveryError','');
@@ -188,22 +221,21 @@ function layout(){
   by('webOption').hidden=!ai;
   by('provider').hidden=!ai;
   if(!ai)batch.value='one';
-  by('costInfo').textContent=ai?'AI runs only when you request it. Account usage may apply.':'Manual • Ikaw ang writer. Walang AI request.';
+  by('costInfo').textContent=ai?'AI writing runs only on request. Account usage may apply.':'Ikaw ang writer. Naka-off ang AI script writing.';
   by('nextEpisode').disabled=busy;
   by('topic').placeholder=mode==='own'?'Ano ang paksa ng kuwento mo?':'Halimbawa: Isang anak na nakatanggap ng sulat mula sa tatay niyang OFW.';
-  by('topic').parentElement.firstChild.textContent='Topic or story idea';
+  by('topicCategory').hidden=guided;
   if(!ai)by('webResearch').checked=false;
-  if(!ai)by('ideaList').querySelectorAll('a').forEach(link=>link.remove());
 
   by('full').hidden=!guided;
   by('series').hidden=!series()||guided&&step!==6;
   by('researchSettings').hidden=guided&&step!==7&&step!==5;
   by('aiControls').hidden=!ai||guided&&step!==7;
-  by('ideas').hidden=guided;
+  by('ideas').hidden=false;
   by('generate').disabled=busy;
   by('forward').disabled=busy;
-  by('pickAngles').hidden=guided;
-  by('topic').parentElement.hidden=guided&&step!==5;
+  by('pickAngles').hidden=guided||topicAI();
+
   by('aiOptIn').disabled=busy;
   by('generate').hidden=false;
   fields.custom.hidden=seconds.value!=='own';
@@ -213,11 +245,12 @@ function layout(){
   by('briefExtras').append(fields.category,fields.style,...identity.map((_,i)=>fields['host'+i]));
   by('series').append(fields.count,fields.delivery);
   fields.delivery.hidden=!series()||!ai;
-  by('quick').prepend(by('topic').parentElement);
-  by('quick').prepend(by('mainCategory'));
+  const picker=by('topicPicker');
+  const heading=document.querySelector('.scriptHeading');
+  if(picker.nextElementSibling!==heading)heading.before(picker);
   by('quick').append(by('pickAngles'));
   if(mode==='own')by('quick').insertBefore(by('pickAngles'),by('quickFields'));
-  by('mainCategory').append(fields.category);
+  by('topicCategory').append(fields.category);
   by('quickFields').append(fields.style);
   by('more').open=!!identityFields.some(f=>f.value);
   planPreview();
@@ -249,6 +282,7 @@ function layout(){
             if(!(row.number+'. '+row.label).toLowerCase().includes(input.value.toLowerCase().trim()))continue;
             if(row.group!==previous){list.append(el('small',row.group));previous=row.group;}
             const btn=button(row.number+'. '+row.label,()=>{
+              if(String(row.number)!==category.value){delete story.topicCards;chooseSource(topicAI());}
               category.value=String(row.number);
               by('isFiction').checked=row.number>=111&&row.number<=120;
               filter();saveBrief();
@@ -266,10 +300,7 @@ function layout(){
       case 3:box.append(fields.language);break;
       case 4:box.append(fields.style,fields.platform);break;
       case 5:
-        box.append(by('topic').parentElement);
-        if(ai)box.append(button('Suggest 10 topics',()=>ask('ideas')));
-        else box.append(button('10 story angles • offline',localAngles));
-        if(!ai&&!by('ideaList').children.length&&category.value&&!by('topic').value.trim())localAngles();
+        box.append(by('topicPicker'));
         by('forward').textContent='Use this topic →';
         break;
       case 6:box.append(fields.format);if(series())box.append(fields.duration,fields.custom);break;
@@ -279,8 +310,7 @@ function layout(){
         break;
     }
   }
-  const visible=by('ideaList');
-  visible.hidden=guided&&step!==5;
+  by('topicPicker').hidden=guided&&step!==5;
   report();
 }
 function advance(target){
@@ -291,15 +321,16 @@ function advance(target){
 }
 by('forward').onclick=()=>{
   if(step===0)story.identityAnswered=true;
-  if(step===1&&!category.value&&!by('topic').value.trim())return signal('writerStatus','Pick a category or enter a topic in Quick Mode.');
+  if(step===1&&!category.value&&!by('topic').value.trim())chooseSource(true);
   if(step===2&&(!Number.isInteger(length())||length()<5||length()>1800))return signal('writerStatus','Enter a duration from 5 to 1,800 seconds.');
+  if(step===5&&topicAI())return signal('ideaStatus','Pumili muna ng suggestion o pindutin ang May topic ako.');
   if(step===5&&!by('topic').value.trim())return signal('writerStatus','Pumili o maglagay ng topic.');
   if(step===6&&series()&&(!Number.isInteger(+countField.value)||+countField.value<2||+countField.value>30))return signal('writerStatus','Choose 2–30 episodes.');
   if(step===6&&series()&&!story.episodeDurationChosen&&!narration(current())){
     seconds.value='60';
     story.episodeDurationChosen=true;
   }
-  const jump=step===0&&by('topic').value.trim()?2:step===4&&by('topic').value.trim()?6:step+1;
+  const jump=step===0&&!topicAI()&&by('topic').value.trim()?2:step===4&&!topicAI()&&by('topic').value.trim()?6:step+1;
   advance(jump);
 };
 by('back').onclick=()=>advance(Math.max(0,step-1));
@@ -313,7 +344,13 @@ by('mode').onclick=e=>{
 for(const element of [seconds,delivery,language,category,style,countField,batch,platform,exact]){
   element.onchange=()=>{
     if([seconds,exact].includes(element))story.episodeDurationChosen=true;
-    if(element===category)by('ideaList').replaceChildren();
+    if(element===category){
+      by('ideaList').replaceChildren();
+      by('ideaList').hidden=true;
+      delete story.topicCards;
+      by('ideas').textContent='Suggest 10 topics';
+      signal('ideaStatus','');
+    }
     if(element===category)by('isFiction').checked=+category.value>=111&&+category.value<=120;
     if(element===delivery&&series()&&!story.episodeDurationChosen&&!narration(current()))seconds.value='60';
     if([seconds,delivery].includes(element))layout();
@@ -321,6 +358,10 @@ for(const element of [seconds,delivery,language,category,style,countField,batch,
     if([delivery,batch,countField].includes(element))renderEditor();
   };
 }
+by('topic').addEventListener('input',()=>{
+  story.pickedTitle='';
+  by('topicPicked').hidden=true;
+});
 by('topic').addEventListener('change',()=>{
   if(!by('topic').value.includes('|'))return;
   const parts=parseQuick(by('topic').value);
@@ -545,7 +586,6 @@ by('cancelPaste').onclick=()=>by('composer').close();
 by('applyPaste').onclick=splitDraft;
 
 async function call(op,data){
-  if(!enabled())throw Error('Enable AI assistance first.');
   const response=await fetch('/api/content/generate',{method:'POST',headers:{'x-animation-studio':'local','Content-Type':'application/json'},body:JSON.stringify({...data,op,authorize:true})});
   const task=await response.json();
   if(!response.ok)throw Error(task.error);
@@ -577,20 +617,30 @@ function localAngles(){
   showIdeas(options.map(([title,premise,share])=>({title:topic+' • '+title,premise,share})));
   signal('writerStatus','10 prompt templates • local, walang AI o live trend lookup.');
 }
-by('pickAngles').onclick=localAngles;
-function showIdeas(ideas){
+by('pickAngles').onclick=()=>{chooseSource(false);localAngles();};
+function showIdeas(ideas,ai=false){
   const box=by('ideaList');
-  box.replaceChildren(el('h3','Choose an angle'));
+  box.hidden=false;box.scrollTop=0;
+  box.replaceChildren(el('h3',ai?'Pumili ng topic':'Choose an angle'));
   for(const [i,idea] of ideas.entries()){
     const row=el('section','');
     const link=button((i+1)+'. '+idea.title,()=>{
+      const oldTitle=story.pickedTitle;
       by('topic').value=idea.title+' — '+idea.premise;
-      if(idea.evidence)by('sources').value+='\n'+idea.evidence;
+      if(idea.evidence&&!by('sources').value.includes(idea.evidence))by('sources').value+='\n'+idea.evidence;
+      story.pickedTitle=idea.title;
+      chooseSource(false);
+      if(!narration(current())&&(!by('headline').value.trim()||oldTitle?.slice(0,150)===by('headline').value))
+        by('headline').value=story.title=current().title=idea.title.slice(0,150);
       box.replaceChildren();
       if(mode==='full')advance(6);
-      else saveBrief();
+      else{
+        saveBrief();by('topic').focus();
+        by('topic').scrollIntoView({block:'center'});
+      }
     },'link');
     row.append(link,el('p',idea.premise),el('small',idea.share));
+    if(ai)row.append(button('Piliin ang #'+(i+1),()=>link.click(),'pickTopic'));
     if(idea.evidence){
       const a=el('a','Research link ↗');
       a.href=idea.evidence;a.target='_blank';a.rel='noopener noreferrer';row.append(a);
@@ -599,33 +649,51 @@ function showIdeas(ideas){
   }
 }
 async function ask(op,action='fresh'){
-  if(busy||!enabled())return;
-  if(!planPreview())return;
+  const topics=op==='ideas';
+  const allowed=topics?topicAI():enabled();
+  if(busy||!allowed)return;
+  const status=topics?'ideaStatus':'writerStatus';
+  if(!topics&&!planPreview())return;
   saveBrief();
   const meta=settings(),ep=current();
-  if(!writer)return signal('writerStatus','Sign in to Codex CLI on this computer, or start with the manual editor.');
+  if(!writer)return signal(status,topics?'Kailangan ng Codex CLI para sa AI topics. Mag-sign in gamit ang codex login o piliin ang May topic ako.':'Sign in to Codex CLI on this computer, or start with the manual editor.');
   if(op==='script'&&action==='revise'&&!meta.topic)meta.topic=ep.title||narration(ep).slice(0,230);
   if(op==='script'&&action==='next'&&!meta.topic)meta.topic=story.title||ep.title;
   if(op==='scenes'&&ep.lines.some(line=>!line.text.trim()))return signal('writerStatus','Complete the spoken lines first.');
+  if(op==='script'&&action==='fresh'&&topicAI()){
+    by('topicPicker').scrollIntoView({block:'center'});
+    return signal('ideaStatus','Pumili ng topic o pindutin ang May topic ako.');
+  }
   if(!meta.topic&&op==='script'&&action==='fresh')return signal('writerStatus','Ano ang topic? Add a specific story or choose a topic idea.');
-  if(!Number.isInteger(meta.duration)||meta.duration<5||meta.duration>1800)return signal('writerStatus','Choose 5 to 1,800 seconds.');
+  if(!Number.isInteger(meta.duration)||meta.duration<5||meta.duration>1800)return signal(status,'Choose 5 to 1,800 seconds.');
   if(op==='script'&&meta.format===3&&(!Number.isInteger(meta.count)||meta.count<2||meta.count>30))return signal('writerStatus','Piliin ang bilang ng episodes.');
   const id=++operation;
   busy=true;
-  const lock=[...document.querySelectorAll('#drafts,#example,.writer button,.writer textarea,.writer input,.writer select')].filter(x=>!x.disabled);
+  const scope=topics?'.brief':'.writer';
+  const controls=['button','textarea','input','select'].map(tag=>scope+' '+tag);
+  const lock=[...document.querySelectorAll(['#drafts','#example','#send','#restore',...controls].join(','))].filter(x=>!x.disabled);
   for(const b of lock)b.disabled=true;
-  signal('writerStatus',op==='ideas'?'Finding 10 story angles…':op==='scenes'?'Mapping the scenes…':'Writing your '+stamp(meta.duration)+' script…');
+  signal(status,topics?'Naghahanap ng 10 paksa…':op==='scenes'?'Mapping the scenes…':'Writing your '+stamp(meta.duration)+' script…');
   try{
     const data={...meta,identity:meta.profile.map((v,i)=>v?identity[i]+': '+v:'').filter(Boolean).join('\n'),
       current:op==='scenes'?JSON.stringify(ep.lines):action==='revise'?JSON.stringify(ep):'',
       episode:action==='next'?(ep.number||0)+1:action==='revise'?(ep.number||0):0,
       delivery:action==='fresh'?meta.delivery:'one',revision:action==='revise'?by('revision').value:'',
       continuity:action==='fresh'?'':JSON.stringify({outline:story.outline,previous:story.episodes.slice(0,story.episode+1).map(narration).join('\n').slice(-4100)})};
-    const result=await call(op,data);
+    // Topic discovery has its own opt-in. No script, revisions, channel notes or episode history.
+    const brief=topics?{topic:by('topicSeed').value.trim(),category:meta.category,
+      language:meta.language,platform:meta.platform,duration:meta.duration,style:meta.style,
+      fiction:meta.fiction,research:by('ideaResearch').checked}:data;
+    const result=await call(op,brief);
     if(operation!==id)return;
     if(op==='ideas'){
-      showIdeas(result.ideas);
-      signal('writerStatus',meta.research?'Check the linked sources before calling an idea trending.':'No live research. These are unranked suggestions.');
+      story.topicCards=result.ideas;
+      story.seed=by('topicSeed').value;
+      showIdeas(result.ideas,true);
+      by('ideaList').scrollTop=0;
+      by('ideas').textContent='Suggest 10 more topics';
+      persist();
+      signal(status,'Pumili ng isa sa 10 topic. Ikaw pa rin ang susulat ng script.');
       return;
     }
     remember();
@@ -648,7 +716,9 @@ async function ask(op,action='fresh'){
     }
     persist();
     signal('writerStatus','Ready. Basahin ang draft at i-edit ang bawat linya.');
-  }catch(e){signal('writerStatus',e.message);}
+  }catch(e){
+    if(operation===id)signal(status,e.message);
+  }
   finally{
     busy=false;
     for(const b of lock)b.disabled=false;
@@ -739,6 +809,7 @@ async function bootstrap(){
       }
       groups.get(item.group).append(new Option(item.number+' • '+item.label,String(item.number)));
     }
+    if(!writer)by('ideaPrivacy').textContent='Kailangan ng Codex CLI para sa AI suggestions. Puwede ka pa ring maglagay ng sarili mong topic.';
     by('provider').textContent=writer?'AI requests send the brief and selected draft to OpenAI via Codex CLI. Drafts are saved in this browser.':'Codex CLI unavailable. You can write, save and animate manually.';
   }catch(e){by('provider').textContent=e.message;}
   const id=new URLSearchParams(location.search).get('draft')||storage.getItem('kuwento.current');

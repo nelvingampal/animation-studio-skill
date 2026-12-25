@@ -46,6 +46,18 @@ try{
     const {config,schema,prompt}=await requestFor(ROOT,input);
     assert.equal(schema.additionalProperties,false);
     assert(prompt.includes(input.topic));
+    if(input.op==='ideas'){
+      assert.equal(input.topic,'');
+      assert(!input.category);
+      assert(!input.current&&!input.revision&&!input.continuity&&!input.sources&&!input.direction);
+      assert(!prompt.includes('PRIVATE NARRATION'));
+      assert(!prompt.includes('PRIVATE NOTES'));
+      assert(!prompt.includes('Paksa ng creator'));
+      assert.match(prompt,/10/);
+      const ideas=Array.from({length:10},(_,n)=>({title:'Paksa '+(n+1),premise:'Isang pangyayari sa gabi '+n,share:'Kuwento para sa kaibigan',evidence:''}));
+      reply=present({ideas},config);
+      return r.fulfill({json:{id:'fixture'}});
+    }
     const data=input.op==='scenes'?{scenes:JSON.parse(input.current).map(()=>({action:'Naglakad',characters:'Ana',setting:'School',screen:''}))}:
       {title:'Story',outline:['Kuwento'],episodes:[{title:'Test',spoken:config.lines.map((_,n)=>n===0?'May kumatok sa pinto.':'Tahimik ang gabi.'),hashtags:['a','b','c','d','e'],caption:'Post copy'}]};
     reply=present(data,config);
@@ -94,12 +106,52 @@ try{
   assert.equal(await page.inputValue('#episodeSelect'),'1');
   assert.equal(autoRequests,0);
   await page.click('#reset');
+  // Discovery is independent of writing. A blank prompt must work.
+  await page.fill('#topic','Paksa ng creator');
+  await page.fill('#sources','PRIVATE NOTES');
+  await page.locator('#beats textarea').first().fill('PRIVATE NARRATION');
+  await page.click('#aiTopic');
+  assert.equal(autoRequests,0);
+  assert.equal(await page.isVisible('#topic'),false);
+  assert.equal(await page.isVisible('#ideas'),true);
+  assert.equal(await page.isVisible('#generate'),false);
+  await page.click('#myTopic');
+  assert.equal(await page.inputValue('#topic'),'Paksa ng creator');
+  await page.click('#aiTopic');
+  await page.click('#ideas');
+  await page.waitForSelector('#ideaList .pickTopic',{timeout:6800});
+  assert.equal(await page.locator('#ideaList .pickTopic').count(),10);
+  await page.locator('#ideaList .pickTopic').nth(2).click();
+  assert.match(await page.inputValue('#topic'),/^Paksa 3/);
+  assert.equal(await page.locator('#beats textarea').first().inputValue(),'PRIVATE NARRATION');
+  assert.equal(await page.isChecked('#aiOptIn'),false);
+  assert.equal(autoRequests,1);
+  await page.reload();
+  await page.waitForSelector('#beats textarea');
+  assert.match(await page.inputValue('#topic'),/^Paksa 3/);
+  await page.click('#aiTopic');
+  assert.equal(await page.locator('#ideaList .pickTopic').count(),10);
+  assert.equal(autoRequests,1);
+  await page.click('#reset');
+  await page.click('[data-mode=full]');
+  await page.click('#forward');
+  await page.click('#forward');
+  for(let i=0;i<3;i++)await page.click('#forward');
+  assert(await page.isVisible('#ideas'));
+  assert(!await page.isVisible('#generate'));
+  await page.click('[data-mode=own]');
+  await page.click('#myTopic');
+  assert.equal(autoRequests,1);
+  await page.click('#reset');
   await page.check('#aiOptIn');
   await page.click('[data-mode=full]');
   await page.click('#forward');
   assert.equal(await page.locator('.categories button').count(),160);
   await page.click('.categories button:first-of-type');
   for(let i=0;i<4;i++)await page.click('#forward');
+  await page.click('#aiTopic');
+  assert(await page.isVisible('#ideas'));
+  await page.click('#myTopic');
   await page.fill('#topic','Isang liham');
   await page.click('#forward');
   await page.click('#forward');
@@ -136,7 +188,7 @@ try{
   await page.setViewportSize({width:375,height:812});
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   assert.deepEqual(errors,[]);
-  console.log('Passed: v34, writer fixture, scene handoff, timed narration, all effects, manual, mute, off, mobile, saved draft.');
+  console.log('Passed: manual entry, independent topic suggestions, saved cards, v34, writer fixture, scene handoff, timed narration, all effects, manual, mute, off, mobile, saved draft.');
 }finally{
   await browser.close();
   server.closeAllConnections();

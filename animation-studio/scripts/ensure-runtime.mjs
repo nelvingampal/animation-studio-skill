@@ -22,8 +22,8 @@ function isStudio(root){
 function valid(root){
   if(!isStudio(root))return false;
   const manifest=JSON.parse(readFileSync(path.join(root,'package.json'),'utf8'));
-  const [major,minor]=manifest.version.split('.').map(Number);
-  return (major>0||minor>=10)&&['content.html','flow.js','cut.js'].every(name=>existsSync(path.join(root,'src',name)))&&existsSync(path.join(root,'.agents','skills','ai-content-studio','SKILL.md'))&&['prepare-brief.py','render-project.mjs','mix-sound.py'].every(f=>existsSync(path.join(root,'scripts',f)));
+  const [major,minor,patch=0]=manifest.version.split('.').map(Number);
+  return (major>0||minor>10||minor===10&&patch>=1)&&['content.html','flow.js','cut.js'].every(name=>existsSync(path.join(root,'src',name)))&&existsSync(path.join(root,'.agents','skills','ai-content-studio','SKILL.md'))&&['prepare-brief.py','render-project.mjs','mix-sound.py'].every(f=>existsSync(path.join(root,'scripts',f)));
 }
 function findAncestor(start){let dir=path.resolve(start);while(true){if(isStudio(dir))return dir;const parent=path.dirname(dir);if(parent===dir)return null;dir=parent;}}
 function existing(){

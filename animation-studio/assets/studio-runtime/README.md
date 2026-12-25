@@ -1,5 +1,9 @@
 # Cartoon Animation Studio
 
+## Your topic or 10 suggestions • v0.10.1
+
+Choose **May topic ako** to type your own idea. Or choose **AI ang mag-suggest** and click **Suggest 10 topics**. Leave category and theme blank for a mixed list. Pick a numbered card to fill the editable topic. Return to the saved list anytime in the same draft. Only the topic request goes to Codex when you click Suggest. Writing a script is a separate opt-in. The offline story angles use local templates.
+
 ## Script ko and the live editor · v0.10
 
 1. Open **Content Studio → Script ko**. Select any of the 160 v34 categories or use your topic. Choose the duration, language, format and style. Full Mode guides you through channel identity, category, length, language, style, topic, format and review. The 10 offline story angles are writing prompts. Enable AI assistance only for explicit model requests.

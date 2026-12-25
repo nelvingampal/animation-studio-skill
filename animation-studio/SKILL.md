@@ -9,6 +9,10 @@ description: Start a cartoon project with an interactive style and duration menu
 
 When the user requests the browser app or wants to watch character design, editing or rendering, resolve the installed studio and run `node scripts/start-local.mjs --no-browser` from it. Share its local start URL. The page accepts a script plus optional supplied narration, music and effects and runs the complete local production when Start production is pressed. No copy-to-chat step is necessary. The planner uses timed phrase and keyword matching with the local styles and sets. For a request to direct a bespoke story yourself, use the agent workflow below. Keep any user-supplied files local. User projects and outputs are excluded from portable archives.
 
+## Topic intake
+
+Ask first whether the creator already has a topic or wants AI to suggest 10. In Content Studio these are independent of script-writing preferences. For suggestions, accept an optional category or theme, offer ten separate choices following the v34 topic phase, and wait for selection. The creator may write their own narration even after using AI for ideas. Generate a script only when requested.
+
 ## Content Studio and sound choices
 
 For creator-led scripts use Script ko (the default) with the v34 brief, duration, story flow and optional direction. Keep the creator's words and language. Accept a full paste, TXT or typed narration, group it to the requested timing and show the offline copyable brief. Full Mode guides one phase at a time. AI writing and research are opt-in and consume the creator's account only on explicit requests. The timeline shows staged shots, spoken lines and placed sound cues. Follow the real local render, scrub or edit the shots and drag separate audio cues. Use Render new version to publish those edits into a new local export.
