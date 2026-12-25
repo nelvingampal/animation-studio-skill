@@ -1,6 +1,13 @@
 # Cartoon Animation Studio
 
-## Your topic or 10 suggestions • v0.10.1
+## Production on your laptop
+
+Open Animation Studio and paste a script or finalize one in Content Studio. The production form selects Antigravity and Codex cut review when the Google CLI is installed. Start sends the timed story to your signed-in Google plan for direction and Smart FX. AI credit overages are disabled on that CLI invocation. Review uses the local Codex CLI after checking included allowance. With spendable credits or unavailable quota information, Studio skips the model call. Local direction and uploaded recordings also work offline. Choose a sound cue in the Audio inspector to listen, replace, move or remove it before rendering a new version.
+
+For optional narration, open **Generate narration with Gemini**, confirm that the API project has billing disabled, enter the key, and generate the track. Windows protects the saved key for your OS account. Only the speech request uses this key. Final pricing and quota eligibility are controlled by Google.
+
+
+## Your topic or 10 suggestions • v0.11.0
 
 Choose **May topic ako** to type your own idea. Or choose **AI ang mag-suggest** and click **Suggest 10 topics**. Leave category and theme blank for a mixed list. Pick a numbered card to fill the editable topic. Return to the saved list anytime in the same draft. Only the topic request goes to Codex when you click Suggest. Writing a script is a separate opt-in. The offline story angles use local templates.
 

@@ -1,5 +1,14 @@
 # Animation Studio Skill
 
+## Production on your laptop
+
+Open Animation Studio and paste a script or finalize one in Content Studio. The production form selects Antigravity and Codex cut review when the Google CLI is installed. Start sends the timed story to your signed-in Google plan for direction and Smart FX. AI credit overages are disabled on that CLI invocation. Review uses the local Codex CLI after checking included allowance. With spendable credits or unavailable quota information, Studio skips the model call. Local direction and uploaded recordings also work offline. Choose a sound cue in the Audio inspector to listen, replace, move or remove it before rendering a new version.
+
+For optional narration, open **Generate narration with Gemini**, confirm that the API project has billing disabled, enter the key, and generate the track. Windows protects the saved key for your OS account. Only the speech request uses this key. Final pricing and quota eligibility are controlled by Google.
+
+
+
+
 ## Your topic or 10 suggestions • v0.10.1
 
 Choose **May topic ako** to type your own idea. Or choose **AI ang mag-suggest** and click **Suggest 10 topics**. Leave category and theme blank for a mixed list. Pick a numbered card to fill the editable topic. Return to the saved list anytime in the same draft. Only the topic request goes to Codex when you click Suggest. Writing a script is a separate opt-in. The offline story angles use local templates.
@@ -13,7 +22,7 @@ Choose **May topic ako** to type your own idea. Or choose **AI ang mag-suggest**
 ## Write and animate
 
 1. Open **Start Animation Studio.cmd** on the laptop. Choose **Content Studio** for the v34 script editor. Try the sample, paste your narration, or use Quick Mode or Full Mode with 160 categories. Try “30 seconds | Taglish | May kumatok sa pinto ng batang mag-isa sa bahay”. Edit the timestamped lines. Post copy, hashtags and research stay in the script workspace. Drafts are saved in the current browser and local address.
-2. Choose **Finalize & animate** to transfer the title, narration, duration and available scene directions. Scripts over five minutes are split into selectable parts. You can also open Animation Studio and paste a script directly. Pick a cartoon style, attach your recording and upload your own music if desired. **Smart SFX** uses a local phrase classifier and 12 AI-generated effects. Listen, mute matches or place cues by time. **Manual** uses custom placements and your effects files. **Off** skips separate effects and preserves an uploaded mix. A voice recording takes priority over draft timecodes.
+2. Choose **Finalize & animate** to transfer the title, narration, duration and available scene directions. Scripts over five minutes are split into selectable parts. You can also open Animation Studio and paste a script directly. Pick a cartoon style, attach your recording and upload your own music if desired. **Smart SFX** uses the selected director and a bank of 12 effects. Listen, mute matches or place cues by time. **Manual** uses custom placements and your effects files. **Off** skips separate effects and preserves an uploaded mix. A voice recording takes priority over draft timecodes.
 3. Click **Start production** once. Watch the character portraits, storyboard stills, shot thumbnails, real rendered frames, encoding and checks. Open **Cast** to customize supported characters. Click a shot to edit its location, camera, action and lighting. **Audio** edits cue timing and levels. **Script** edits caption text.
 4. Get the MP4 and optional SRT in the same page. **Render new version** saves another cut and keeps earlier exports. Reopen a saved production via **Projects** after refreshing the browser.
 
@@ -61,4 +70,4 @@ For a full production, the agent synchronizes your voice, places supplied music 
 
 [10 styles and camera options](animation-studio/references/options.md) · [Production choices](animation-studio/references/creative-brief.md) · [Source studio](https://github.com/nelvingampal/animation-studio)
 
-Version 0.10.1
+Version 0.11.0

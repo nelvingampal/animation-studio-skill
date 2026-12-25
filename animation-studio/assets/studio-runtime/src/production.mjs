@@ -1,4 +1,6 @@
-import {soundBrief,addEffects} from './sound-design.mjs';
+import {directWithGoogle} from './provider.mjs';
+import {reviewCut} from './content-api.mjs';
+import {soundBrief,addEffects,editEffects} from './sound-design.mjs';
 import path from 'node:path';
 import {mkdir,readFile,writeFile,rename,rm,readdir,copyFile} from 'node:fs/promises';
 import {spawn} from 'node:child_process';
@@ -71,6 +73,8 @@ async function upload(req){
       }));
     }
   }
+  brief.googleDirector=data.get('director')==='google';
+  brief.codexReview=data.get('reviewCut')==='on';
   brief.sound=soundBrief(data);
   const files=[];
   for(const kind of ['voice','music','sfx']){
@@ -187,7 +191,7 @@ export function productionApi(root,legacyBusy){
     job.message=message;
     job.events.push({time:Date.now(),message});
   }
-  async function produce(job,source){
+  async function produce(job,source,patches){
     const dir=folder(job.id);
     const version='v'+job.revision;
     const out=path.join(root,'output',job.id,version);
@@ -214,8 +218,18 @@ export function productionApi(root,legacyBusy){
         phase(job,2,'Timing: '+result.method+' / '+lines.length+' phrases in '+result.duration.toFixed(2)+'s');
         job.lines=lines;
         job.cues=placeSound(result.assets,job.plan.shots,job.duration);
-        await addEffects(root,dir,job);
+        let directed;
+        if(brief.googleDirector){
+          phase(job,2,'Antigravity is directing shots, lighting and Smart FX');
+          directed=await directWithGoogle(job);
+        }
+        await addEffects(root,dir,job,directed);
         phase(job,2,job.effects?job.effects+' auto effects matched to the story':'No auto effects added');
+      }
+      if(patches){
+        await editEffects(root,dir,job.assets,job.cues,patches,job.duration);
+        job.brief.audio=!!job.voice||job.cues.length>0;
+        if(!job.brief.audio)job.plan.audioMode='silent';
       }
       const plan=job.plan;
       job.board=publicPlan(plan,job.cues,job.assets,job.lines);
@@ -257,6 +271,11 @@ export function productionApi(root,legacyBusy){
       const qa=await jsonFile(path.join(out,'qa.json'));
       if(qa.technical_status!=='passed')throw Error('Video verification failed. Review the shot settings and retry.');
       job.exports=[...(job.exports||[]),job.revision];
+      if(brief.codexReview){
+        phase(job,5,'Codex is reviewing the contact sheet, captions and sound cues');
+        try{phase(job,5,await reviewCut(job.board,qa,path.join(out,'preview-sheet.jpg')));}
+        catch{phase(job,5,'Codex review unavailable. Technical QA passed. Review the export locally.');}
+      }
       job.status='done';
       phase(job,6,'MP4 ready • '+qa.frame_count+' frames checked');
     }catch(error){
@@ -270,11 +289,11 @@ export function productionApi(root,legacyBusy){
       finally{active=null;}
     }
   }
-  function start(job,source){
+  function start(job,source,patches){
     if(active||legacyBusy())throw Error('Another production is running. Wait for it to finish.');
     active=job.id;
     jobs.set(job.id,job);
-    produce(job,source).catch(e=>{job.status='failed';job.error=e.message;});
+    produce(job,source,patches).catch(e=>{job.status='failed';job.error=e.message;});
   }
   const expose=({plan,assets,lines,cues,...job})=>job;
   async function list(){
@@ -295,7 +314,7 @@ export function productionApi(root,legacyBusy){
     if(req.method!=='POST'||req.headers['x-animation-studio']!=='local')throw Error('Open this production in the local studio.');
     if(id){
       const previous=await lookup(id);
-      if(!previous.plan||previous.status==='running')throw Error('Wait for an editable storyboard.');
+      if(!previous.board||!previous.plan||previous.status==='running')throw Error('Wait for an editable storyboard.');
       let text='';
       req.setEncoding('utf8');
       for await(const chunk of req){text+=chunk;if(text.length>256000)throw Error('Too many edits.');}
@@ -312,10 +331,11 @@ export function productionApi(root,legacyBusy){
       }
       if(plan.captions)plan.subtitles=lines;
       revise(plan,cues,edits);
-      const next={...previous,wave:null,lines,exports:previous.exports||[previous.revision],step:2,portrait:null,plan,cues,status:'running',revision:previous.revision+1,frame:null,still:null,error:null,events:[]};
+      const assets=structuredClone(previous.assets);
+      const next={...previous,brief:{...previous.brief,audio:!!previous.voice||cues.length>0},assets,wave:null,lines,exports:previous.exports||[previous.revision],step:2,portrait:null,plan,cues,status:'running',revision:previous.revision+1,frame:null,still:null,error:null,events:[]};
       next.board=publicPlan(next.plan,next.cues,next.assets,next.lines);
       phase(next,2,'Applying cast, camera and audio edits');
-      start(next);
+      start(next,null,edits.audio);
       return expose(next);
     }
     if(active||legacyBusy())throw Error("Wait for the running project to finish.");

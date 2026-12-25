@@ -1,3 +1,4 @@
+import {library} from './foley.js';
 import {connectTimeline} from './cut.js';
 import {styles} from './catalog.js';
 import {controls} from './storyboard.mjs';
@@ -345,6 +346,15 @@ export function connect(get,form){
             setDirty();
             inspect();
           };
+          const replacement=el('select');
+          replacement.setAttribute('aria-label','Replace '+cue.name);
+          for(const [key,title] of Object.entries(library))replacement.add(new Option(title,key));
+          replacement.value=cue.effect;
+          replacement.onchange=()=>{cue.effect=replacement.value;cue.name=library[cue.effect];cue.origin='custom';setDirty();inspect();};
+          const remove=el('button',cue.remove?'Restore cue':'Remove cue');
+          remove.type='button';
+          remove.onclick=()=>{cue.remove=!cue.remove;setDirty();inspect();};
+          row.append(replacement,remove);
           row.append(el('p',cue.origin==='smart'?'Auto: '+cue.match:'Manually placed'),btn,mute);
         }
         const box=el('div','','fields');

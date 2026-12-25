@@ -47,7 +47,7 @@ export function soundDesk(form,tracks,refresh){
     get('fxVolumeLabel').textContent=get('fxVolume').value+'%';
     const rows=disabled?[]:[...manual,...planned.filter(item=>!manual.some(m=>m.effect===item.effect&&Math.abs(m.start-item.start)<1.5))].sort((a,b)=>a.start-b.start);
     get('fxHint').textContent=disabled?'All separate effects are muted. Voice and your music stay on their own tracks.':
-      auto?'The local model matches action words to 12 built-in effects. Add a clip or time a cue below.':'Only effects you upload or place will play.';
+      auto?(form.elements.director?.value==='google'?'Local estimates below. Antigravity chooses the final cues during production.':'Local direction matches action words to 12 built-in effects.'):'Only effects you upload or place will play.';
     get('fxCount').textContent=rows.length?rows.length+' cue'+(rows.length>1?'s':''):'';
     panel.replaceChildren();
     get('fxStatus').textContent=auto?'Estimates • final cues follow the measured voice timing.':'';
@@ -113,6 +113,7 @@ export function soundDesk(form,tracks,refresh){
     scheduled=setTimeout(preview,200);
   });
   get('fxModes').onchange=preview;
+  form.elements.director.addEventListener('change',preview);
   get('fxVolume').oninput=()=>get('fxVolumeLabel').textContent=get('fxVolume').value+'%';
   get('sample').addEventListener('click',preview);
   get('scriptFile').addEventListener('change',()=>setTimeout(preview,500));

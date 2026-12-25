@@ -9,6 +9,10 @@ description: Start a cartoon project with an interactive style and duration menu
 
 When the user requests the browser app or wants to watch character design, editing or rendering, resolve the installed studio and run `node scripts/start-local.mjs --no-browser` from it. Share its local start URL. The page accepts a script plus optional supplied narration, music and effects and runs the complete local production when Start production is pressed. No copy-to-chat step is necessary. The planner uses timed phrase and keyword matching with the local styles and sets. For a request to direct a bespoke story yourself, use the agent workflow below. Keep any user-supplied files local. User projects and outputs are excluded from portable archives.
 
+## Website production providers
+
+Select Antigravity under Production director to direct shots, lighting and optional Smart FX using a signed-in Google plan with credit overages disabled. Local direction also works offline. In Audio, inspect each automatic cue's reason, listen, replace, move, remove or mute, then render a new version. Optional Codex cut review reads the contact sheet and timed plan after technical QA. For Gemini narration, save a key from a billing-disabled Google AI Studio project in the Windows-encrypted local vault and explicitly generate a narration track. Uploading a recording requires no key.
+
 ## Topic intake
 
 Ask first whether the creator already has a topic or wants AI to suggest 10. In Content Studio these are independent of script-writing preferences. For suggestions, accept an optional category or theme, offer ten separate choices following the v34 topic phase, and wait for selection. The creator may write their own narration even after using AI for ideas. Generate a script only when requested.

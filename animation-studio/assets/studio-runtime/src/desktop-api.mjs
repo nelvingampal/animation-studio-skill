@@ -1,3 +1,4 @@
+import {providerStatus,saveKey,narration} from './provider.mjs';
 import {contentApi} from './content-api.mjs';
 import {productionApi} from './production.mjs';
 import {readdir,readFile,stat} from 'node:fs/promises';
@@ -10,9 +11,9 @@ const RESOLUTIONS={'270x480':[270,480],'540x960':[540,960],'720x1280':[720,1280]
 const TITLES={'story-demo':'Ang Munting Liham — story','direction-demo':'Camera & lighting demo',demo:'Original courtyard demo'};
 const slash=s=>s.split(path.sep).join('/');
 function json(res,status,value){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(value));}
-async function readJson(req){
+async function readJson(req,max=4096){
   if(!String(req.headers['content-type']).startsWith('application/json'))throw new Error('Expected JSON.');
-  let raw='';for await(const chunk of req){raw+=chunk;if(raw.length>4096)throw new Error('Request is too large.');}
+  let raw='';for await(const chunk of req){raw+=chunk;if(raw.length>max)throw new Error('Request is too large.');}
   return JSON.parse(raw);
 }
 function inside(root,file){const rel=path.relative(root,file);return !(!rel||rel.startsWith('..')||path.isAbsolute(rel));}
@@ -75,6 +76,22 @@ export function createDesktopApi(root,version){
     if(!route.startsWith('/api/'))return false;
     const host=req.headers.host||'';
     if(!/^(127\.0\.0\.1|localhost)(:\d+)?$/.test(host)){json(res,403,{error:'Local host required.'});return true;}
+    if(route.startsWith('/api/providers/')){
+      try{
+        if(req.headers.origin&&req.headers.origin!=='http://'+host)throw Error('Local origin required.');
+        if(route==='/api/providers/status'&&req.method==='GET')json(res,200,await providerStatus());
+        else{
+          if(req.method!=='POST'||req.headers['x-animation-studio']!=='local')throw Error('Open the local Studio.');
+          const body=await readJson(req,42000);
+          if(route==='/api/providers/key'){await saveKey(body.key,body.free===true);json(res,200,{saved:true});}
+          else if(route==='/api/providers/voice'&&body.free===true){
+            const bytes=await narration(body.script);
+            res.writeHead(200,{'Content-Type':'audio/wav','Cache-Control':'no-store'});res.end(bytes);
+          }else throw Error('Confirm free-tier billing before generating narration.');
+        }
+      }catch(e){json(res,400,{error:e.message});}
+      return true;
+    }
     if(route.startsWith('/api/content/')){
       if(req.headers.origin&&req.headers.origin!=='http://'+host){json(res,403,{error:'Local origin required.'});return true;}
       try{json(res,200,await contentApi(req,route,root));}

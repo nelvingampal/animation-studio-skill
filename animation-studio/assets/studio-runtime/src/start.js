@@ -137,6 +137,7 @@ function attach(kind,title,info,symbol){
     form.dispatchEvent(new Event('input',{bubbles:true}));
     refresh();
   }
+  if(kind==='voice')receiveVoice=accept;
   input.onchange=()=>{accept([...input.files]);input.value='';};
   input.onpaste=e=>{if(e.clipboardData.files.length){e.preventDefault();accept([...e.clipboardData.files]);}};
   area.tabIndex=0;
@@ -155,6 +156,7 @@ function attach(kind,title,info,symbol){
   area.ondrop=e=>{e.preventDefault();area.classList.remove('drag');accept([...e.dataTransfer.files]);};
   remove.onclick=()=>{tracks.delete(kind);refresh();form.dispatchEvent(new Event('input',{bubbles:true}));};
 }
+let receiveVoice;
 attach('voice','Narration / final mix','Upload or drop your voice recording','mic');
 attach('sfx','Your SFX','Optional extra clips','sfx');
 attach('music','Your music','Upload your own tracks','music');
@@ -198,3 +200,40 @@ form.onsubmit=async e=>{
   try{addSound(body);get('produce').disabled=true;await workspace.submit(body);}
   catch(err){fail(err);update();}
 };
+
+const director=get('director');
+let providerChosen=false;
+director.addEventListener('input',()=>{providerChosen=true;});
+form.elements.reviewCut.addEventListener('input',()=>{providerChosen=true;});
+fetch('/api/providers/status').then(r=>r.json()).then(state=>{
+  if(state.director&&!providerChosen){
+    director.value='google';
+    form.elements.reviewCut.checked=true;
+    director.dispatchEvent(new Event('change',{bubbles:true}));
+  }
+  get('directorState').textContent=state.director?'Antigravity CLI installed. Google direction sends timed story text on Start.':'Antigravity CLI is missing. Local direction is ready.';
+  get('voiceState').textContent=state.voice?'A Gemini key is saved on this laptop.':'Connect a free-tier Gemini key or upload your own narration.';
+}).catch(()=>get('directorState').textContent='Provider status unavailable.');
+async function voiceAction(save){
+  const button=get(save?'saveVoiceKey':'generateVoice'),state=get('voiceState');
+  if(!get('freeVoice').checked){state.textContent='Verify the Google project billing setting first.';return;}
+  if(!save&&(tracks.has('voice')||!script.value.trim())){state.textContent='Add your script and clear any existing narration first.';return;}
+  button.disabled=true;
+  state.textContent=save?'Saving in Windows…':'Generating narration…';
+  try{
+    const response=await fetch('/api/providers/'+(save?'key':'voice'),{method:'POST',headers:{'Content-Type':'application/json','x-animation-studio':'local'},
+      body:JSON.stringify(save?{free:true,key:get('geminiKey').value.trim()}:{free:true,script:script.value.trim()})});
+    if(!response.ok)throw Error((await response.json()).error);
+    if(save){get('geminiKey').value='';state.textContent='Key saved with Windows encryption.';}
+    else{
+      const file=new File([await response.blob()],'Gemini narration.wav',{type:'audio/wav'});
+      receiveVoice([file]);
+      const player=get('voicePreview');
+      if(player.src)URL.revokeObjectURL(player.src);
+      player.src=URL.createObjectURL(file);player.hidden=false;
+      state.textContent='Narration attached. Listen before starting production.';
+    }
+  }catch(e){state.textContent=e.message;}finally{button.disabled=false;}
+}
+get('saveVoiceKey').onclick=()=>voiceAction(true);
+get('generateVoice').onclick=()=>voiceAction(false);

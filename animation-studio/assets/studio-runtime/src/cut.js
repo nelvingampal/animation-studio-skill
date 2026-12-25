@@ -144,7 +144,7 @@ export function connectTimeline(get,actions){
     }
     for(const type of ['audio','music']){
       const tracks=[];
-      const sorted=[...board.audio.entries()].sort((a,b)=>a[1].start-b[1].start);
+      const sorted=[...board.audio.entries()].filter(([,cue])=>!cue.remove).sort((a,b)=>a[1].start-b[1].start);
       for(const [i,item] of sorted){
         if((item.kind==='music')!==(type==='music'))continue;
         let track=tracks.find(t=>t.end<=item.start);

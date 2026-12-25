@@ -68,6 +68,15 @@
           <textarea required id="script" name="script" maxlength="30000" placeholder="I-paste ang script o mag-finalize sa Content Studio…&#10;&#10;May kumatok sa pinto.&#10;Milo: Ma, may sulat ako."></textarea>
           <div class="bar hint"><span id="words">0 words</span><span id="estimate"></span></div>
           <div id="tracks"></div>
+          <details class="audioBox"><summary>Generate narration with Gemini</summary>
+            <p>Gemini reads your script aloud. Use an AI Studio project with billing disabled. Google may use free-tier inputs to improve its products.</p>
+            <label><input type="checkbox" id="freeVoice"> I verified this Gemini API project is on Free Tier with billing disabled.</label>
+            <label>Gemini API key <input type="password" id="geminiKey" autocomplete="off" placeholder="Saved privately on this Windows laptop"></label>
+            <button type="button" id="saveVoiceKey">Save key on this laptop</button>
+            <button type="button" id="generateVoice">Generate narration track</button>
+            <small id="voiceState" aria-live="polite"></small>
+            <audio id="voicePreview" controls hidden></audio>
+          </details>
           <div class="audioBox">
             <div class="bar"><h3>Sound design</h3><span id="fxCount"></span></div>
             <div class="fxSwitch" id="fxModes">
@@ -91,6 +100,12 @@
           </div>
           <p id="soundHint" class="hint">Drag, paste or click to attach audio • 96 MB total</p>
           <p role="alert" id="error" hidden></p>
+          <div class="audioBox">
+            <label>Production director<select name="director" id="director"><option value="local">Local direction • offline</option><option value="google">Antigravity • Google plan</option></select></label>
+            <small id="directorState"></small>
+            <small>Google direction uses the signed-in Google plan with AI credit overages disabled for this run.</small>
+            <label><input type="checkbox" name="reviewCut"> Ask Codex to review the rendered cut using my included ChatGPT quota</label>
+          </div>
           <button type="submit" id="produce" class="primary"><span data-icon="play"></span>Start production</button>
           <small>Walang narration? Captions at napili mong sound effects lang ang gagamitin. Ikaw ang maglalagay ng music.</small>
         </section>
