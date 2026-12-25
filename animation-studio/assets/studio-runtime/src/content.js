@@ -1,3 +1,4 @@
+import {planFlow,fitDraft,writingBrief} from './flow.js';
 import {template,styles,voices,formats,lengths,parseQuick,wordsFor,stamp,count,narration,chapterize,sampleDraft} from './content-core.js';
 
 const by=id=>document.getElementById(id);
@@ -40,7 +41,7 @@ function clean(){
     episode:0,refs:[],identity:'',category:'',duration:30,platform:'Reels',style:styles[7],format:0,language:voices[0],
     fiction:false,revision:0,delivery:'one',count:3,custom:45,requested:30};
 }
-let story=clean(),mode='quick',step=0,busy=false,restoreSnapshot=null,activeTab='voice',operation=0;
+let story=clean(),mode='own',step=0,busy=false,restoreSnapshot=null,activeTab='voice',operation=0;
 let catalog=[],writer=false;
 const phases=['Channel identity','Category','Duration','Language','Narration style','Topic ideas','Story format','Review brief'];
 const identity=['Character or narrator','Personality','Tone','Vocabulary / catchphrase','Series format','Audience'];
@@ -75,7 +76,7 @@ function restore(value){
   by('topic').value=story.topic||'';
   by('sources').value=story.references||'';
   by('isFiction').checked=story.fiction||false;
-  by('webResearch').checked=story.research||false;
+  by('webResearch').checked=enabled()&&story.research||false;
   story.requested=story.requested||story.duration;
   by('revision').value='';
   seconds.value=lengths.includes(story.requested)?String(story.requested):'own';
@@ -88,12 +89,15 @@ function restore(value){
   category.value=story.category||'';
   countField.value=story.count||3;
   identityFields.forEach((f,i)=>f.value=story.profile?.[i]||'');
-  by('revision').value='';
   by('ideaList').replaceChildren();
   restoreSnapshot=null;
   by('restore').disabled=true;
   signal('writerStatus','');signal('deliveryError','');
-  mode=story.mode||'quick';
+  mode=story.mode||'own';
+  by('flowKind').value=story.flow||'standard';
+  by('direction').value=story.direction||'';
+  by('order').value=story.order||'';
+  by('backTiming').hidden=true;
   step=story.step||0;
   layout();
   renderEditor();
@@ -103,6 +107,7 @@ function settings(){
   const duration=length();
   const selected=catalog.find(a=>a.number===Number(category.value));
   return {
+    flow:by('flowKind').value,order:by('order').value.trim(),direction:by('direction').value.trim(),
     topic:by('topic').value.trim(),category:category.value,categoryName:selected?.label||'',
     style:style.value,language:language.value,platform:platform.value,
     duration,requested:Number(seconds.value==='own'?exact.value:seconds.value),format:Number(delivery.value),
@@ -112,11 +117,35 @@ function settings(){
   };
 }
 
+const enabled=()=>by('aiOptIn').checked;
+function draftGrid(){
+  return planFlow(length(),by('flowKind').value,by('order').value);
+}
+function planPreview(){
+  const list=by('flowSummary');
+  by('ownPlan').hidden=by('flowKind').value!=='custom';
+  list.replaceChildren();
+  try{
+    const grid=draftGrid();
+    for(const beat of grid){
+      const row=el('div','');
+      row.append(el('time',stamp(beat.start)+' – '+stamp(beat.end)),el('span',beat.label));
+      list.append(row);
+    }
+    const [lo,hi]=wordsFor(length());
+    by('planNote').textContent=stamp(length())+' • '+lo+'–'+hi+' spoken words';
+    return grid;
+  }catch(e){by('planNote').textContent=e.message;}
+}
+
 function saveBrief(){
   Object.assign(story,settings());
-  if(story.episodes.length===1&&!narration(current())&&story.duration>=5&&story.duration<=1800&&Number.isInteger(story.duration)){
-    current().lines=template(story.duration);
-    drawBeats();
+  const grid=planPreview();
+  if(!narration(current())&&story.duration>=5&&story.duration<=1800&&Number.isInteger(story.duration)){
+    if(grid){
+      current().lines=grid;
+      if(activeTab==='voice')drawBeats();
+    }
   }
   persist();
   report();
@@ -137,23 +166,45 @@ function report(){
   by('handoffNote').textContent=sec>300?'Send one segment at a time. Each cut is up to 5 minutes.':'Spoken lines only. Post details stay here.';
   by('send').textContent=sec>300?'Finalize & split →':'Finalize & animate →';
   by('send').disabled=busy||!n;
-  by('nextEpisode').hidden=story.delivery==='all'||(ep.number||0)>=story.count-1;
-  if(n&&sec!==length())by('handoffNote').textContent='This draft uses '+stamp(sec)+'. Generate or paste again to use the requested duration.';
+  by('nextEpisode').hidden=!series()||(ep.number||0)>=story.count-1;
+  by('nextEpisode').textContent=enabled()?'Next episode →':'Write next episode →';
+  if(n&&sec!==length())by('handoffNote').textContent='Draft '+stamp(sec)+' • Select Apply timing for your new duration.';
   by('postPanel').dataset.short=String(sec<=60);
   by('generate').textContent=series()&&batch.value==='all'?'✦  Generate series':'✦  Generate script';
 }
 
 function layout(){
   const guided=mode==='full';
-  for(const btn of by('mode').children)btn.classList.toggle('active',btn.dataset.mode===mode);
+  for(const btn of by('mode').children){
+    btn.classList.toggle('active',btn.dataset.mode===mode);
+    btn.setAttribute('aria-pressed',String(btn.dataset.mode===mode));
+  }
+  const ai=enabled();
   by('quick').hidden=guided;
+  by('flowBox').hidden=guided&&step!==7;
+  by('topic').rows=2;
+  by('forward').setAttribute('aria-label','Next phase');
+  by('reviseBox').hidden=!ai;
+  by('webOption').hidden=!ai;
+  by('provider').hidden=!ai;
+  if(!ai)batch.value='one';
+  by('costInfo').textContent=ai?'AI runs only when you request it. Account usage may apply.':'Manual • Ikaw ang writer. Walang AI request.';
+  by('nextEpisode').disabled=busy;
+  by('topic').placeholder=mode==='own'?'Ano ang paksa ng kuwento mo?':'Halimbawa: Isang anak na nakatanggap ng sulat mula sa tatay niyang OFW.';
+  by('topic').parentElement.firstChild.textContent='Topic or story idea';
+  if(!ai)by('webResearch').checked=false;
+  if(!ai)by('ideaList').querySelectorAll('a').forEach(link=>link.remove());
+
   by('full').hidden=!guided;
   by('series').hidden=!series()||guided&&step!==6;
   by('researchSettings').hidden=guided&&step!==7&&step!==5;
-  by('aiControls').hidden=guided&&step!==7;
+  by('aiControls').hidden=!ai||guided&&step!==7;
   by('ideas').hidden=guided;
   by('generate').disabled=busy;
   by('forward').disabled=busy;
+  by('pickAngles').hidden=guided;
+  by('topic').parentElement.hidden=guided&&step!==5;
+  by('aiOptIn').disabled=busy;
   by('generate').hidden=false;
   fields.custom.hidden=seconds.value!=='own';
   fields.duration.hidden=delivery.value==='1'||delivery.value==='2';
@@ -161,7 +212,15 @@ function layout(){
   by('quickFields').append(fields.duration,fields.custom,fields.language,fields.platform,fields.format);
   by('briefExtras').append(fields.category,fields.style,...identity.map((_,i)=>fields['host'+i]));
   by('series').append(fields.count,fields.delivery);
+  fields.delivery.hidden=!series()||!ai;
   by('quick').prepend(by('topic').parentElement);
+  by('quick').prepend(by('mainCategory'));
+  by('quick').append(by('pickAngles'));
+  if(mode==='own')by('quick').insertBefore(by('pickAngles'),by('quickFields'));
+  by('mainCategory').append(fields.category);
+  by('quickFields').append(fields.style);
+  by('more').open=!!identityFields.some(f=>f.value);
+  planPreview();
   const box=by('phaseInputs');
   box.replaceChildren();
   if(guided){
@@ -207,10 +266,13 @@ function layout(){
       case 3:box.append(fields.language);break;
       case 4:box.append(fields.style,fields.platform);break;
       case 5:
-        box.append(by('topic').parentElement,button('Suggest 10 topics',()=>ask('ideas')));
+        box.append(by('topic').parentElement);
+        if(ai)box.append(button('Suggest 10 topics',()=>ask('ideas')));
+        else box.append(button('10 story angles • offline',localAngles));
+        if(!ai&&!by('ideaList').children.length&&category.value&&!by('topic').value.trim())localAngles();
         by('forward').textContent='Use this topic →';
         break;
-      case 6:box.append(fields.format);break;
+      case 6:box.append(fields.format);if(series())box.append(fields.duration,fields.custom);break;
       case 7:
         box.append(el('p',by('topic').value||'Your story'),el('p',[stamp(length()),language.value,style.value,platform.value,formats[Number(delivery.value)]].join(' • ')),
           button('Change topic',()=>advance(5)));
@@ -233,22 +295,30 @@ by('forward').onclick=()=>{
   if(step===2&&(!Number.isInteger(length())||length()<5||length()>1800))return signal('writerStatus','Enter a duration from 5 to 1,800 seconds.');
   if(step===5&&!by('topic').value.trim())return signal('writerStatus','Pumili o maglagay ng topic.');
   if(step===6&&series()&&(!Number.isInteger(+countField.value)||+countField.value<2||+countField.value>30))return signal('writerStatus','Choose 2–30 episodes.');
-  const jump=step===0&&by('topic').value.trim()?2:step+1;
+  if(step===6&&series()&&!story.episodeDurationChosen&&!narration(current())){
+    seconds.value='60';
+    story.episodeDurationChosen=true;
+  }
+  const jump=step===0&&by('topic').value.trim()?2:step===4&&by('topic').value.trim()?6:step+1;
   advance(jump);
 };
 by('back').onclick=()=>advance(Math.max(0,step-1));
 by('mode').onclick=e=>{
   if(!e.target.dataset.mode)return;
   mode=e.target.dataset.mode;
+  if(mode==='own'){by('aiOptIn').checked=false;if(activeTab==='scene')scenes();}
   if(mode==='full')step=story.identityAnswered?1:0;
   layout();saveBrief();
 };
 for(const element of [seconds,delivery,language,category,style,countField,batch,platform,exact]){
   element.onchange=()=>{
+    if([seconds,exact].includes(element))story.episodeDurationChosen=true;
+    if(element===category)by('ideaList').replaceChildren();
     if(element===category)by('isFiction').checked=+category.value>=111&&+category.value<=120;
+    if(element===delivery&&series()&&!story.episodeDurationChosen&&!narration(current()))seconds.value='60';
     if([seconds,delivery].includes(element))layout();
-    if([delivery,batch,countField].includes(element))renderEditor();
     saveBrief();
+    if([delivery,batch,countField].includes(element))renderEditor();
   };
 }
 by('topic').addEventListener('change',()=>{
@@ -276,11 +346,16 @@ for(const field of [by('topic'),by('sources'),by('headline'),by('isFiction'),by(
 function drawBeats(){
   const box=by('beats');
   box.replaceChildren();
+  const direction=by('direction').value.trim();
+  by('myFlowNote').textContent=direction;
+  by('myFlowNote').hidden=!direction;
   for(const cue of current().lines){
     const row=el('label','','beat');
     const legend=el('span','','beatText');
     legend.append(el('b',stamp(cue.start)+' – '+stamp(cue.end)),el('span',cue.label));
     const area=document.createElement('textarea');
+    const [min,max]=wordsFor(cue.end-cue.start);
+    legend.append(el('small',min+'–'+max+' words'));
     area.placeholder=cue.start===0?'Isang tanong o unang linyang mapapalingon ka…':'Write the spoken line…';
     area.value=cue.text;
     area.rows=1;
@@ -288,7 +363,7 @@ function drawBeats(){
     const resize=()=>{area.style.height='auto';area.style.height=Math.max(53,area.scrollHeight+3)+'px';};
     area.oninput=()=>{
       cue.text=area.value;
-      delete current().scenes;
+      if(current().scenes&&story.source?.includes('Codex'))delete current().scenes;
       resize();persist();report();
     };
     row.append(legend,area);
@@ -318,6 +393,14 @@ function scenes(){
   const panel=by('scenePanel');
   panel.replaceChildren();
   const ep=current();
+  if(!ep.scenes&&!enabled()){
+    panel.append(el('p','Write visual directions here. They stay out of the narration.'),
+      button('Add scene notes',()=>{
+        ep.scenes=ep.lines.map(()=>({action:'',characters:'',setting:'',screen:''}));
+        scenes();persist();
+      }));
+    return;
+  }
   if(!ep.scenes){
     panel.append(el('p','Get visual directions for these exact lines, separately from the voice-over.'),
       button('Create scene breakdown',()=>ask('scenes'),'primary'));
@@ -327,7 +410,13 @@ function scenes(){
     const line=ep.lines[i];
     const card=el('section','');
     card.append(el('small',stamp(line.start)+' – '+stamp(line.end)),el('h3',line.text));
-    for(const [k,v] of Object.entries(s))card.append(el('strong',k),el('p',v));
+    for(const key of ['action','characters','setting','screen']){
+      const row=el('label',key==='screen'?'On-screen words':key.charAt(0).toUpperCase()+key.slice(1));
+      const input=document.createElement('textarea');
+      input.rows=2;input.maxLength=550;input.value=s[key]||'';
+      input.oninput=()=>{s[key]=input.value;persist();};
+      row.append(input);card.append(row);
+    }
     panel.append(card);
   });
 }
@@ -361,6 +450,81 @@ function renderEditor(){
   report();
 }
 by('episodeSelect').onchange=e=>selectEpisode(Number(e.target.value));
+by('aiOptIn').onchange=()=>{
+  signal('writerStatus','');
+  layout();saveBrief();
+  if(activeTab==='scene')scenes();
+};
+by('flowKind').onchange=saveBrief;
+by('order').oninput=saveBrief;
+by('direction').oninput=()=>{
+  saveBrief();
+  by('myFlowNote').textContent=by('direction').value.trim();
+  by('myFlowNote').hidden=!by('myFlowNote').textContent;
+};
+by('jumpFlow').onclick=()=>by('quickFields').scrollIntoView({behavior:'smooth',block:'start'});
+by('begin').onclick=()=>{
+  if(!planPreview())return;
+  panel('voice');
+  by('beats').querySelector('textarea')?.focus();
+};
+by('retime').onclick=()=>{
+  const grid=planPreview();
+  if(!grid)return;
+  remember();
+  const ep=current();
+  const lines=ep.lines;
+  if(lines.length===grid.length){
+    grid.forEach((beat,i)=>beat.text=lines[i].text);
+    ep.lines=grid;
+  }else{
+    const mapped=fitDraft(narration(ep),grid);
+    if(ep.scenes){
+      const notes=ep.scenes;
+      ep.scenes=mapped.map(beat=>{
+        const hits=lines.flatMap((line,index)=>{
+          const at=line.start*length()/lines.at(-1).end;
+          return at>=beat.start&&at<beat.end&&notes[index]?[notes[index]]:[];
+        });
+        return Object.fromEntries(['action','characters','setting','screen'].map(k=>[k,hits.map(note=>note[k]).filter(Boolean).join(' ')]));
+      });
+    }
+    ep.lines=mapped;
+  }
+  by('backTiming').hidden=false;
+  activeTab='voice';
+  renderEditor();persist();
+  by('planNote').textContent='Applied • '+stamp(length())+' • '+ep.lines.length+' sections';
+};
+by('backTiming').onclick=()=>by('restore').click();
+by('showBrief').onclick=()=>{
+  if(!planPreview())return;
+  by('briefOutput').value=writingBrief(settings(),current());
+  by('briefDialog').showModal();
+};
+by('closeBrief').onclick=()=>by('briefDialog').close();
+by('copyBrief').onclick=async()=>{
+  const area=by('briefOutput');
+  try{await navigator.clipboard.writeText(area.value);by('briefDialog').close();by('planNote').textContent='Brief copied.';}
+  catch{area.focus();area.select();}
+};
+by('copyVO').onclick=async()=>{
+  try{await navigator.clipboard.writeText(narration(current()));by('saveState').textContent='Narration copied';}
+  catch{by('paste').click();by('bulk').select();}
+};
+by('importNarration').onclick=()=>by('sourceFile').click();
+by('sourceFile').onchange=async e=>{
+  const file=e.target.files[0];
+  if(!file)return;
+  try{
+    if(file.size>120000)throw Error('Use a text file up to 120 KB.');
+    const text=await file.text();
+    if(text.length>30000)throw Error('Split stories longer than 30,000 characters first.');
+    by('bulk').value=text;
+    by('composer').showModal();
+  }catch(error){signal('deliveryError',error.message);}
+  finally{e.target.value='';}
+};
 function splitDraft(){
   if(!Number.isInteger(length())||length()<5||length()>1800){
     by('composer').close();
@@ -369,19 +533,9 @@ function splitDraft(){
   const text=by('bulk').value.trim();
   if(!text)return;
   remember();
-  const cues=template(length());
-  const paragraphs=text.split(/\r?\n+/).map(p=>p.trim()).filter(Boolean);
-  const tokens=text.split(/\s+/);
-  let first=0;
-  for(const [i,cue] of cues.entries()){
-    const end=Math.round(tokens.length*cue.end/length());
-    cue.text=paragraphs.length===cues.length?paragraphs[i]:tokens.slice(first,end).join(' ');
-    first=end;
-  }
-  const used=cues.filter(c=>c.text);
-  for(const [i,cue] of used.entries())cue.start=i===0?0:used[i-1].end;
-  used.at(-1).end=length();
-  current().lines=used;
+  const cues=planPreview();
+  if(!cues)return;
+  current().lines=fitDraft(text,cues);
   current().scenes=undefined;
   by('composer').close();
   renderEditor();persist();
@@ -391,6 +545,7 @@ by('cancelPaste').onclick=()=>by('composer').close();
 by('applyPaste').onclick=splitDraft;
 
 async function call(op,data){
+  if(!enabled())throw Error('Enable AI assistance first.');
   const response=await fetch('/api/content/generate',{method:'POST',headers:{'x-animation-studio':'local','Content-Type':'application/json'},body:JSON.stringify({...data,op,authorize:true})});
   const task=await response.json();
   if(!response.ok)throw Error(task.error);
@@ -404,6 +559,25 @@ async function call(op,data){
   }
   throw Error('Writing took too long. Your draft is still here.');
 }
+function localAngles(){
+  const topic=by('topic').value.trim()||catalog.find(c=>String(c.number)===category.value)?.label;
+  if(!topic)return signal('writerStatus','Pili muna ng category o maglagay ng topic.');
+  const options=[
+    ['Ang unang beses','Ikuwento ang unang karanasan ng isang baguhan.','May kaibigang makaka-relate.'],
+    ['Akala ko noon','Magsimula sa maling akala at ipakita kung ano ang nagpabago sa isip mo.','May bagong pananaw.'],
+    ['Isang araw sa buhay','Sundan ang isang tao mula umaga hanggang sa pinakamahirap na desisyon niya.','May makakakilala sa sarili nila.'],
+    ['Paano kung baligtad?','Baliktarin ang karaniwang sitwasyon at sundan ang epekto.','Magandang simula ng usapan.'],
+    ['Tatlong detalyeng nalampasan','Pumili ng tatlong detalyeng puwedeng patunayan at ipakita kung paano sila konektado.','Madaling balikan ang listahan.'],
+    ['Bago at pagkatapos','Pagtapatin ang magkaparehong sandali sa dalawang panahon.','Makikita ang pagbabago.'],
+    ['Sa kabilang panig','Isalaysay ang nangyari mula sa pananaw ng bihirang marinig.','Makakatulong sa pag-unawa.'],
+    ['Ang desisyon','Ipakita ang dalawang pagpipilian at ang magiging kapalit ng bawat isa.','May mapagdedebatehan.'],
+    ['Mula sa isang bagay','Gawing simula ang isang gamit na may kuwento o ebidensiya.','May konkretong detalyeng matatandaan.'],
+    ['Balik sa umpisa','Unahin ang huling eksena at ipakita kung paano humantong doon.','Mag-iiba ang kahulugan kapag inulit.']
+  ];
+  showIdeas(options.map(([title,premise,share])=>({title:topic+' • '+title,premise,share})));
+  signal('writerStatus','10 prompt templates • local, walang AI o live trend lookup.');
+}
+by('pickAngles').onclick=localAngles;
 function showIdeas(ideas){
   const box=by('ideaList');
   box.replaceChildren(el('h3','Choose an angle'));
@@ -425,7 +599,8 @@ function showIdeas(ideas){
   }
 }
 async function ask(op,action='fresh'){
-  if(busy)return;
+  if(busy||!enabled())return;
+  if(!planPreview())return;
   saveBrief();
   const meta=settings(),ep=current();
   if(!writer)return signal('writerStatus','Sign in to Codex CLI on this computer, or start with the manual editor.');
@@ -484,9 +659,25 @@ async function ask(op,action='fresh'){
 by('ideas').onclick=()=>ask('ideas');
 by('generate').onclick=()=>ask('script');
 by('revise').onclick=()=>{if(by('revision').value.trim())ask('script','revise');else by('revision').focus();};
-by('nextEpisode').onclick=()=>ask('script','next');
-by('restore').onclick=()=>{if(restoreSnapshot){restore(restoreSnapshot);persist();}};
-by('reset').onclick=()=>{restore(clean());persist();by('topic').focus();};
+by('nextEpisode').onclick=()=>{
+  const index=(current().number||0)+1;
+  const found=story.episodes.findIndex(e=>e.number===index);
+  if(found>=0)return selectEpisode(found);
+  if(enabled())return ask('script','next');
+  const grid=planPreview();
+  if(!grid||index>=story.count)return;
+  remember();
+  story.episodes.push({title:'',lines:grid,number:index,hashtags:[],sources:[]});
+  activeTab='voice';
+  selectEpisode(story.episodes.length-1);
+};
+by('restore').onclick=()=>{
+  if(!restoreSnapshot)return;
+  const before=restoreSnapshot;
+  restore(before);persist();
+  by('backTiming').hidden=true;
+};
+by('reset').onclick=()=>{by('aiOptIn').checked=false;restore(clean());persist();by('topic').focus();};
 by('example').onclick=()=>{restore({...sampleDraft(),fiction:true,category:'144'});persist();};
 by('drafts').onclick=()=>{
   const box=by('draftList');
@@ -517,6 +708,11 @@ by('exportText').onclick=()=>{
 by('send').onclick=()=>{
   signal('deliveryError','');
   const ep=current();
+  const pending=planPreview();
+  if(!pending)return signal('deliveryError',by('planNote').textContent);
+  if(ep.lines.length===pending.length&&ep.lines.some((cue,i)=>cue.label!==pending[i].label||cue.start!==pending[i].start)&&by('flowKind').value!=='standard')
+    return signal('deliveryError','Select Apply timing to update your flow first.');
+  if(length()!==ep.lines.at(-1).end)return signal('deliveryError','Click Apply timing to match the duration before animating.');
   if(ep.lines.some(line=>!line.text.trim()))return signal('deliveryError','Complete each spoken section first, or paste the full script.');
   if(narration(ep).length>30000)return signal('deliveryError','Split the script into shorter sections first.');
   const parts=chapterize(ep);

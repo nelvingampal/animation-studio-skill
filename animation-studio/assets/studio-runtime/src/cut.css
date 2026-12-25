@@ -1,0 +1,120 @@
+/* Editing desk and multitrack cut */
+body:has(#production:not([hidden])){background:#f0f1f7}
+body:has(#production:not([hidden])) main{width:min(1580px,96%);padding-top:14px}
+#production .intro{margin-bottom:12px}
+#production .intro h1{font-size:24px;letter-spacing:-.6px}
+#production .tracker{padding:15px 20px 12px;display:grid;grid-template-columns:1fr 145px;gap:6px 22px;margin-bottom:14px}
+#production .tracker #steps{grid-column:1;grid-row:1}
+#production #progress{grid-column:1/-1;grid-row:2;margin:4px 0;height:5px}
+#production .tracker .bar:not(#productionBar),#production #issue{grid-column:1/-1;font-size:13px}
+#productionBar{grid-area:1/2;font-size:12px;font-variant-numeric:tabular-nums;color:var(--muted)}
+#renderPercent{font-size:17px;color:#6945db;font-weight:750}
+#production .work{gap:14px;align-items:stretch;grid-template-columns:minmax(0,1.9fr) minmax(320px,1fr)}
+#production .work section{min-width:0;padding:16px 18px}
+#production .work h2,#transport h2{font-size:17px;letter-spacing:-.45px}
+#production #screen{height:clamp(240px,35vh,460px);background:radial-gradient(ellipse at center,#292943,#141522);margin:10px 0;border-radius:11px}
+#renderBadge{position:absolute;z-index:4;top:10px;left:10px;pointer-events:none;color:#e7fffa;font:600 11px 'Segoe UI';padding:6px 10px;background:#0f1928d9;border-radius:7px;letter-spacing:.2px}
+#production #tape{margin:0;gap:6px;padding:4px 0;scrollbar-width:thin}
+#production #tape button{flex:0 0 95px;gap:3px;border-radius:8px;overflow:hidden;font-size:11px}
+#production #tape img{width:83px;height:43px}
+#production #tape .on{background:#f0edff;box-shadow:inset 0 0 0 1px #8863f0}
+#production #downloads{padding-bottom:4px;flex-wrap:wrap;gap:8px}
+#production #downloads a{padding:5px 9px;font-size:12px}
+#production #inspector{max-height:clamp(245px,39vh,442px);position:relative;scrollbar-width:thin}
+#production #inspector .picked{background:#f1edff;box-shadow:inset 3px 0 #7553df}
+#production #inspector label.picked{padding-left:8px}
+#production #editNote{font-size:12px;margin:8px 0}
+#production #again{padding:10px;min-height:40px}
+#production #timelineDesk{background:#191a28;color:#f6f5ff;border:none;border-radius:16px;padding:13px 17px;margin-top:14px;box-shadow:0 5px 18px #25254818;min-width:0}
+#transport,#transport>div,.cutFoot{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#transport{gap:16px}
+#transport h2{color:#fff;margin-right:0}
+#cutMode{color:#95e8d1;font-size:12px}
+#transport button{color:#edeefc;background:#2b2c40;border:1px solid #404158;border-radius:7px;min-height:29px;padding:5px 11px;line-height:1.3;font-size:12px}
+#transport button:disabled{opacity:.42}
+#transport button:enabled:hover{background:#494962}
+#transport #playCut{background:#6946e7;border-color:#8969fa;min-width:94px}
+#transport .cursorTime{font:13px Consolas,monospace;color:#adb1ca}
+#clock{color:#bfa9ff}
+.zoomButtons{margin-left:auto}
+#zoomValue{font-size:12px;min-width:23px;text-align:center}
+#scrubber{width:100%;padding:0;margin:11px 0 6px;height:10px;background:transparent;border:0;accent-color:#b194ff;cursor:ew-resize}
+#cutDesk{display:grid;grid-template-columns:90px minmax(0,1fr);position:relative}
+#cutLabels,#cutLanes{display:grid;gap:4px;min-width:0}
+#cutLabels{margin-right:7px}
+.trackSidebar{overflow:hidden;max-height:226px}
+.trackName{display:flex;align-items:center;background:#242637;color:#e5e7f5;border-radius:6px;padding-left:10px;font-size:12px;white-space:nowrap}
+#cutStrip{overflow:auto;max-height:226px;scrollbar-color:#565776 #242535;scrollbar-width:thin}
+#cutLanes{position:relative;min-width:100%;padding-bottom:5px;user-select:none}
+#ruler,.rulerLabel{position:relative;height:24px;cursor:crosshair;background:repeating-linear-gradient(to right,#55576e 0 1px,transparent 1px 2%) left bottom/100% 5px no-repeat;touch-action:none}
+#ruler span{position:absolute;padding-left:3px;font:11px Consolas,monospace;color:#bdbdd3;pointer-events:none}
+#built{position:absolute;bottom:0;left:0;height:2px;background:#56d9b4;pointer-events:none}
+#needle{position:absolute;top:0;bottom:2px;width:2px;background:#ff7184;pointer-events:none;z-index:3}
+#needle b{position:absolute;left:-5px;width:12px;height:10px;background:#ff7184;clip-path:polygon(0 0,100% 0,100% 55%,50% 100%,0 55%)}
+.trackLane{position:relative;background:#242635;border-radius:5px;overflow:hidden}
+#production .clip{position:absolute;top:0;bottom:0;margin:0;padding:1px 8px;box-sizing:border-box;display:block;text-align:left;border:1px solid #7a68d0;border-radius:5px;background:#514194;color:#fff;font-size:12px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;min-width:2px;font-weight:500}
+#production .lines .clip{background:#433c70;color:#e7e2ff;border-color:#5d538b}
+#production .audio .clip{background:#195564;border-color:#2c8893;touch-action:none;cursor:grab;padding-inline:3px}
+#production .music .clip{background:#833e69;border-color:#a05c95;touch-action:none;cursor:grab}
+#production .clip.atTime{filter:brightness(1.25)}
+#production .clip.selected,#production .clip:hover{box-shadow:inset 0 0 0 2px #fff;border-color:white}
+#production .clip.quiet{opacity:.48}
+#production .recording,.emptyTrack{display:block;padding:6px 9px;color:#b4b7ce;font-size:12px}
+#production .recording{background:#2c436c;color:#cbe1ff}
+.waveform{height:100%;width:100%;display:block;background:#183a3a}
+.cutFoot{justify-content:space-between;gap:12px;color:#abaec8;padding:8px 0 0}
+.cutFoot small{font-size:11px}
+#spokenNow{min-width:0;flex:1;color:#dbdaea;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;font-size:12px}
+#production #events{margin-top:12px}
+@media(max-width:920px){
+  #production .work{grid-template-columns:minmax(0,1fr) minmax(270px,1fr)}
+  #production #screen{height:300px}
+}
+@media(max-width:780px){
+  #production .work{display:contents}
+  #production{display:flex;flex-direction:column;min-width:0}
+  #production #editor{order:3;margin-top:14px}
+  #production #events{order:4}
+  #production .tracker{display:flex;flex-direction:column}
+  #production #steps{order:-1}
+  #production #timelineDesk{padding:13px}
+  #production #cutDesk{grid-template-columns:64px minmax(0,1fr)}
+  .trackName{font-size:10px;padding-left:5px}
+  #transport{gap:9px}
+  #spokenNow{flex-basis:100%}
+  #editor #tabs{gap:4px}
+  #production #screen{height:clamp(245px,40vh,400px)}
+}
+
+#production .shots .clip{background-position:left 43%;background-repeat:repeat-x;background-size:100px 100%;text-shadow:0 1px 3px #080014;font-weight:650}
+#production #elapsedStatus{white-space:nowrap}
+#production #productionBar{flex-wrap:nowrap;justify-content:end;gap:12px}
+#production .tracker{grid-template-columns:1fr 180px}
+#production .tracker progress{max-width:100%}
+#production nav{height:55px}
+#production #clock,#production #endClock{white-space:nowrap}
+#production #inspector textarea{box-sizing:border-box}
+#cutLanes .clip:focus-visible{outline:2px solid white;outline-offset:-2px}
+#production #editor .fields{gap:10px}
+#production #editor .fields select{min-height:34px;padding:6px 9px}
+#production #inspector p.script{font-size:14px;margin:6px 0}
+#production #inspector h3{margin:4px 0}
+#production #editor #tabs{padding-bottom:5px}
+#production #editor #tabs button{padding:7px 10px}
+#production #cutDesk .rulerLabel{cursor:default}
+@media(min-width:781px){
+  #production #tape{display:none}
+  #production .work section{padding:11px 14px}
+  #production #screen{height:clamp(210px,31vh,400px);margin:7px 0}
+  #production .tracker{padding:9px 16px}
+  #production #inspector{max-height:clamp(192px,29vh,400px)}
+  #production #inspector .fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #production #editNote{margin:5px 0}
+  #production .intro h1{font-size:22px}
+  #production .intro p{margin:1px 0}
+  #production #timelineDesk{margin-top:12px}
+  #production #scrubber{margin:6px 0}
+  body:has(#production:not([hidden])) nav{height:56px}
+  body:has(#production:not([hidden])) main{padding-top:10px}
+}
+@media(max-width:780px){#production .tracker{display:flex}#production #productionBar{justify-content:space-between}}

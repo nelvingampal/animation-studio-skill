@@ -2,9 +2,10 @@ ANIMATION STUDIO - WINDOWS LOCAL INSTALLER
 
 1. Extract the entire ZIP into any normal folder. Do not run the CMD from inside the ZIP preview.
 2. Double-click Install Animation Studio.cmd.
-3. Open Start Animation Studio.cmd. Choose Content Studio to write, paste or edit narration, then Finalize & animate. You can also open Animation Studio directly.
+3. Open Start Animation Studio.cmd. Script ko is the default in Content Studio. Select category, duration and story flow. Use Apply timing for a changed draft. Choose Content Studio to write, paste or edit narration, then Finalize & animate. You can also open Animation Studio directly.
 4. Choose style and length. Drop your voice and optional music onto their tracks. Smart SFX places built-in effects. Use Manual for your own cues and Off for a finished mix. Click Start production.
-5. Optional AI writing sends the brief and selected draft to OpenAI through your signed-in Codex CLI. Manual editing, local effects and rendering work independently. Use the same browser and local address for saved drafts.
+5. The Timeline follows the local render. Click a shot, drag a separate audio cue, and export a new version to save changes.
+6. Optional AI writing sends the brief and selected draft to OpenAI through your signed-in Codex CLI. Manual editing, local effects and rendering work independently. Use the same browser and local address for saved drafts.
 
 Default installation: Documents\Animation Studio under your Windows user folder.
 The installer uses your local Node.js, FFmpeg and Python. Runtime JavaScript libraries are bundled. Playwright Chromium and Pillow are checked and repaired if missing. No GitHub clone is needed.

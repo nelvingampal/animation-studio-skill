@@ -7,6 +7,7 @@
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="./start.css">
   <link rel="stylesheet" href="./studio.css">
+  <link rel="stylesheet" href="./cut.css">
 </head>
 <body class="animation">
   <header><nav>
@@ -97,7 +98,7 @@
     </form>
     <article id="production" hidden>
       <div class="intro"><div><h1 id="title"></h1><p id="spec"></p></div><span id="state"></span></div>
-      <section class="tracker">
+      <section class="tracker"><div class="bar" id="productionBar"><span id="renderPercent"></span><span id="elapsedStatus"></span></div>
         <ol id="steps"></ol>
         <progress id="progress" max="100"></progress>
         <div class="bar"><strong id="activity" role="status"></strong><span id="frames" class="hint"></span></div>
@@ -106,7 +107,7 @@
       <div class="work">
         <section class="monitor">
           <div class="bar"><h2 id="screenTitle">Production monitor</h2><button type="button" id="live" hidden>Follow render</button></div>
-          <div id="screen">
+          <div id="screen"><div id="renderBadge" hidden></div>
             <div id="waiting">Preparing your story…</div>
             <img id="renderImage" alt="Rendered frame" hidden>
             <video id="final" controls playsinline hidden></video>
@@ -123,6 +124,27 @@
           <button id="again" class="primary" hidden>Render new version</button>
         </section>
       </div>
+      <section id="timelineDesk" hidden aria-label="Production timeline">
+        <div id="transport">
+          <h2>Timeline</h2><span id="cutMode"></span>
+          <div class="transportButtons">
+            <button id="beforeShot" title="Previous shot" aria-label="Previous shot">|◀</button>
+            <button id="playCut" disabled>▶ Play cut</button>
+            <button id="afterShot" title="Next shot" aria-label="Next shot">▶|</button>
+          </div>
+          <div class="cursorTime"><time id="clock">00:00:00</time> / <time id="endClock"></time></div>
+          <div class="zoomButtons"><button id="zoomOut" aria-label="Zoom out">−</button><small id="zoomValue">1×</small><button id="zoomIn" aria-label="Zoom in">+</button></div>
+        </div>
+        <input type="range" min="0" id="scrubber" aria-label="Scrub timeline in seconds" value="0">
+        <div id="cutDesk">
+          <div class="trackSidebar"><div id="cutLabels"></div></div>
+          <div id="cutStrip"><div id="cutLanes">
+            <div id="ruler"><div id="built"></div></div>
+            <div id="needle"><b></b></div>
+          </div></div>
+        </div>
+        <div class="cutFoot"><span id="spokenNow"></span><small>Drag audio clips to retime • Click a shot to edit</small></div>
+      </section>
       <details id="events"><summary>Production log<span class="chev">⌄</span></summary><ul id="activityList"></ul></details>
     </article>
   </main>

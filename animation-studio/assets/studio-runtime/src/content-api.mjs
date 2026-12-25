@@ -1,9 +1,10 @@
+import {planFlow} from './flow.js';
 import {spawn} from 'node:child_process';
 import {mkdtemp,readFile,writeFile,rm,access} from 'node:fs/promises';
 import path from 'node:path';
 import {tmpdir} from 'node:os';
 import {randomUUID} from 'node:crypto';
-import {styles,voices,template,wordsFor} from './content-core.js';
+import {styles,voices,wordsFor} from './content-core.js';
 
 const read=file=>readFile(file,'utf8');
 const section=dir=>path.join(dir,'.agents','skills','ai-content-studio');
@@ -51,7 +52,8 @@ function normalize(input,catalog){
   if(!title&&op==='script'&&!take('revision'))throw Error('Enter a specific topic or choose a suggested angle.');
   if(!category&&!title&&op==='ideas')throw Error('Select a category first.');
   const duration=Number(input.duration||30);
-  const lines=template(duration);
+  const flow=take('flow',25),order=take('order',2400);
+  const lines=planFlow(duration,flow,order);
   const series=input.format===3;
   const count=series?Number(input.count):1;
   const episode=series?Number(input.episode||0):0;
@@ -62,7 +64,7 @@ function normalize(input,catalog){
   if(all&&count*duration>1800)throw Error('Use one episode at a time for more than 30 minutes of narration.');
   const current=take('current',35000);
   if(op==='scenes'&&!current)throw Error('Write a script before asking for a scene breakdown.');
-  return {op,title,category,duration,lines,count,episode,all,current,
+  return {op,title,category,duration,lines,flow,order,direction:take("direction",1800),count,episode,all,current,
     language:voices.includes(input.language)?input.language:voices[0],
     style:styles.includes(input.style)?input.style:styles[7],
     identity:take('identity',1200),platform:take('platform',50)||'Reels',
@@ -85,6 +87,7 @@ export async function requestFor(root,input){
     skill,guide,languageRule,task,
     fiction?'Fiction only. Label it as original fiction and AI-assisted.':'Keep it factual. Avoid claims beyond your evidence. Prefer sources supplied with the brief. State outstanding checks separately.',
     research?'Use available web search for facts and timely topics. Return direct sources in the designated fields.':'No live search. Do not mark an idea Trending. Do not claim anything has been independently verified. No invented sources.',
+    'Follow the creator’s direction and selected order of story beats. Never read the section labels or directions aloud.',
     'Return only the requested phase, not setup questions. Keep scene directions and sound cues out of spoken lines.',
     JSON.stringify({...config,lines:undefined,research:undefined})
   ].join('\n\n');

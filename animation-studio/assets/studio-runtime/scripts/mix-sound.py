@@ -1,6 +1,8 @@
 """Mix a preserved narration with multiple timed original music/SFX clips using FFmpeg."""
 from argparse import ArgumentParser
 from pathlib import Path
+import wave
+from array import array
 import hashlib
 import json
 import math
@@ -32,6 +34,18 @@ def duration_of(path):
     return float(result.stdout)
 
 def stamp(v):return f'{v:.6f}'
+
+def waveform(master, duration):
+    # The UI needs peaks, not copies of the uploaded tracks.
+    with wave.open(str(master),'rb') as src:
+        frames=max(1,math.ceil(src.getframerate()*duration/2400))
+        peaks=[]
+        while True:
+            block=src.readframes(frames)
+            if not block:break
+            samples=array('h',block)
+            peaks.append(min(255,round(255*math.sqrt(max(abs(min(samples)),max(samples))/32768))))
+    return peaks
 
 def main():
     p=ArgumentParser(description=__doc__);p.add_argument('--project',required=True);p.add_argument('--out',required=True);p.add_argument('--sound-plan');args=p.parse_args()
@@ -114,6 +128,7 @@ def main():
         os.replace(temp,out)
     finally:
         if os.path.exists(temp):os.unlink(temp)
+    out.with_name('peaks.json').write_text(json.dumps(waveform(out,duration)),encoding='utf8')
     report={'status':'mixed','targetSeconds':duration,'actualSeconds':measured,'voiceLeadSeconds':lead,'voiceGain':voice_gain,
             'musicDucking':bool(music_bus and duck),'cues':details,'unusedAssets':sorted(set(assets)-used),'output':out.name}
     out.with_name('sound-mix.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8');print(json.dumps(report))

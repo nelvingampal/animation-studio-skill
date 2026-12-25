@@ -232,6 +232,7 @@ export function productionApi(root,legacyBusy){
         phase(job,2,'Mixing voice, sound cues and supplied tracks');
         const master=path.join(out,'master.wav');
         await run(root,python,['scripts/mix-sound.py','--project',dir,'--out',master]);
+        job.wave=await jsonFile(path.join(out,'peaks.json'));
         args.push('--voice',master);
       }
       phase(job,1,'Drawing character portraits');
@@ -311,7 +312,7 @@ export function productionApi(root,legacyBusy){
       }
       if(plan.captions)plan.subtitles=lines;
       revise(plan,cues,edits);
-      const next={...previous,lines,exports:previous.exports||[previous.revision],step:2,portrait:null,plan,cues,status:'running',revision:previous.revision+1,frame:null,still:null,error:null,events:[]};
+      const next={...previous,wave:null,lines,exports:previous.exports||[previous.revision],step:2,portrait:null,plan,cues,status:'running',revision:previous.revision+1,frame:null,still:null,error:null,events:[]};
       next.board=publicPlan(next.plan,next.cues,next.assets,next.lines);
       phase(next,2,'Applying cast, camera and audio edits');
       start(next);

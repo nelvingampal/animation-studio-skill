@@ -12,6 +12,8 @@ export function parseQuick(text){
   const brief={topic:text.trim()},rest=[];
   const chunks=text.split('|').map(x=>x.trim()).filter(Boolean);
   for(const val of chunks){
+    const clock=val.match(/^(\d{1,2}):([0-5]\d)$/);
+    if(clock){brief.duration=+clock[1]*60+Number(clock[2]);continue;}
     const duration=val.match(/^(\d+)(?:\s*)(s|sec|seconds?|segundo|m|min|minutes?|minuto)$/i);
     const language=voices.find(l=>l.toLowerCase().split(' / ').includes(val.toLowerCase()));
     const style=styles.find(s=>s.toLowerCase()===val.toLowerCase());

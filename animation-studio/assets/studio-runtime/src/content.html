@@ -20,19 +20,22 @@
   <dialog id="draftDialog"><div class="bar"><h2>My scripts</h2><button type="button" onclick="this.closest('dialog').close()" aria-label="Close scripts">×</button></div><div id="draftList"></div></dialog>
   <main class="writer">
     <div class="storyHero">
-      <div><p class="kicker">CONTENT STUDIO &nbsp; / &nbsp; v34</p><h1>Simulan sa kuwento.</h1>
-        <p>Isulat ang voice-over, i-edit ang bawat linya, saka gawing cartoon.</p>
+      <div><p class="kicker">CONTENT STUDIO &nbsp; / &nbsp; v34</p><h1>Ikaw ang storyteller.</h1>
+        <p>Pumili ng content, itakda ang haba at flow, saka isulat ang script mo.</p>
         <button class="soft" id="example" type="button">Try a sample script <span>↗</span></button>
       </div>
     </div>
     <div class="writing-grid">
       <section class="brief">
-        <div class="bar"><h2>Story brief</h2><button id="reset" class="link" type="button">+ New script</button></div>
-        <div class="modes" id="mode"><button type="button" data-mode="quick" class="active">Quick Mode</button><button type="button" data-mode="full">Full Mode</button></div>
+        <div class="bar"><h2>Content choices</h2><button id="reset" class="link" type="button">+ New script</button></div>
+        <div class="modes" id="mode"><button type="button" data-mode="own" class="active">Script ko</button><button type="button" data-mode="quick">Quick Mode</button><button type="button" data-mode="full">Full Mode</button></div>
         <div id="quick">
-          <label>Topic or story idea<textarea id="topic" rows="4" placeholder="Halimbawa: Isang anak na nakatanggap ng sulat mula sa tatay niyang OFW."></textarea></label>
+          <div id="mainCategory"></div>
+          <div class="briefJump"><button id="jumpFlow" type="button" class="link">Set duration &amp; flow ↓</button><span>Manual by default</span></div>
+          <label>Topic or story idea<textarea id="topic" rows="2" placeholder="Halimbawa: Isang anak na nakatanggap ng sulat mula sa tatay niyang OFW."></textarea></label>
+          <button id="pickAngles" type="button" class="link">10 story angles · offline</button>
           <div class="twoCol" id="quickFields"></div>
-          <details id="more"><summary>More story settings<span class="chev">⌄</span></summary><div id="briefExtras"></div></details>
+          <details id="more"><summary>Channel identity<span class="chev">⌄</span></summary><div id="briefExtras"></div></details>
         </div>
         <div id="full" hidden>
           <div class="bar"><small id="phase"></small><button id="back" type="button" class="link">Back</button></div>
@@ -41,9 +44,29 @@
           <button id="forward" type="button" class="primary">Continue →</button>
         </div>
         <div id="series" hidden></div>
+        <div id="flowBox">
+          <div class="bar"><h3>Story flow</h3><button class="link" id="retime" type="button">Apply timing</button></div>
+          <label for="flowKind" class="muted">Pagkakasunod ng kuwento</label>
+          <select id="flowKind" aria-label="Story flow">
+            <option value="standard">v34 · Automatic by length</option>
+            <option value="twist">Mystery · Reveal at the end</option>
+            <option value="lesson">Explainer · Question to takeaway</option>
+            <option value="family">Drama · Conflict to resolution</option>
+            <option value="custom">Custom · Sarili kong flow</option>
+          </select>
+          <label id="ownPlan" hidden>One beat per line<textarea rows="5" id="order" maxlength="2400" placeholder="00:00 Hook&#10;00:03 Flashback&#10;00:18 Twist&#10;00:26 Ending"></textarea></label>
+          <div id="flowSummary"></div>
+          <label>My direction <span class="muted">optional</span><textarea rows="2" id="direction" maxlength="1800" placeholder="Unahin ang ending, saka bumalik sa pagkabata. Walang dialogue hanggang sa reveal."></textarea></label>
+          <small id="planNote" role="status"></small>
+          <div class="briefBtns"><button id="showBrief" type="button">Copy writing brief</button><button id="begin" type="button">Write script →</button></div>
+        </div>
+        <div class="authorChoice">
+          <label class="check"><input type="checkbox" id="aiOptIn"> Enable AI assistance</label>
+          <small id="costInfo">Manual • Ikaw ang writer. Walang AI request.</small>
+        </div>
         <div id="researchSettings">
           <label class="check"><input type="checkbox" id="isFiction"> Original fiction / dramatization</label>
-          <label class="check"><input type="checkbox" id="webResearch"> Allow web research for this brief</label>
+          <label class="check" id="webOption"><input type="checkbox" id="webResearch"> Allow web research for this brief</label>
           <label>Source notes or links <span class="muted">optional</span><textarea rows="2" maxlength="2800" id="sources" placeholder="Paste references for factual claims"></textarea></label>
         </div>
         <div id="aiControls">
@@ -55,7 +78,7 @@
         <div id="ideaList"></div>
       </section>
       <section class="writerPaper">
-        <div class="bar"><h2>Script editor</h2><span id="saveState" class="muted">Local draft</span></div>
+        <div class="bar"><h2>My script</h2><span id="saveState" class="muted">Local draft</span></div>
         <input id="headline" maxlength="150" placeholder="Untitled script" aria-label="Script title">
         <div class="bar metadata"><span id="stats"></span><button class="link" id="exportText" type="button">Download .txt ↓</button></div>
         <div id="episodeBar" hidden><select id="episodeSelect" aria-label="Episode"></select><button type="button" id="nextEpisode">Next episode →</button></div>
@@ -65,7 +88,14 @@
           <button type="button" data-panel="scene">Scenes</button>
         </div>
         <div id="voicePanel">
-          <div class="bar"><span class="muted" id="pacing"></span><button type="button" id="paste" class="link">Paste a full script</button></div>
+          <div class="bar"><span class="muted" id="pacing"></span><button type="button" id="paste" class="link">Paste script</button></div>
+          <div id="inputTools">
+            <button type="button" id="importNarration">Import .txt ↑</button>
+            <input type="file" id="sourceFile" hidden accept=".txt,text/plain">
+            <button type="button" id="copyVO">Copy narration</button>
+            <button type="button" id="backTiming" hidden>Undo timing</button>
+          </div>
+          <p id="myFlowNote" hidden></p>
           <div id="beats"></div>
         </div>
         <div id="postPanel" hidden></div>
@@ -84,6 +114,11 @@
   <dialog id="composer"><h2>Paste narration</h2><p>Spoken lines only. The editor will divide them into timed sections.</p>
     <textarea id="bulk" rows="9" maxlength="30000" placeholder="Paste a full voice-over script here"></textarea>
     <div class="bar"><button id="cancelPaste">Cancel</button><button class="primary" id="applyPaste">Use script</button></div>
+  </dialog>
+  <dialog id="briefDialog">
+    <h2>Writing brief</h2>
+    <textarea rows="12" id="briefOutput" readonly aria-label="Writing brief"></textarea>
+    <div class="bar"><button type="button" id="closeBrief">Close</button><button type="button" class="primary" id="copyBrief">Copy brief</button></div>
   </dialog>
   <script type="module" src="./content.js"></script>
 </body>

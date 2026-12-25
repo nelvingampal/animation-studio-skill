@@ -222,3 +222,47 @@ main{padding-top:24px}
   #production h1{font-size:26px}
 }
 @media(max-width:370px){#styles{grid-template-columns:repeat(2,minmax(0,1fr))}.studio-nav a{font-size:11px}#library{font-size:12px;padding:7px}}
+
+/* Writer setup */
+.writing [hidden],#production [hidden]{display:none!important}
+#mode button{min-width:0;white-space:nowrap;padding:9px 5px;font-size:13px}
+#mainCategory label,#mainCategory select,#flowBox select,#flowBox textarea{width:100%;min-width:0}
+#mainCategory select{color:#4c319e;background:#f7f4ff;border-color:#ded6ff}
+#quickFields #style{max-width:100%}
+#quickFields label:has(#style){grid-column:1/-1}
+#topic{min-height:62px}
+#flowBox{border-top:1px solid var(--line);margin-top:18px;padding-top:8px}
+#flowBox select{margin-top:5px}
+#flowBox label{display:block;margin-top:8px}
+#flowSummary{display:grid;gap:5px;max-height:160px;overflow:auto;margin-top:12px}
+#flowSummary>div{display:grid;grid-template-columns:112px 1fr;font-size:12px;gap:5px;overflow-wrap:anywhere}
+#flowSummary time{color:#6241bf;font-variant-numeric:tabular-nums}
+#planNote,#costInfo{display:block;font-size:12px;margin-top:6px;color:var(--muted)}
+.briefBtns,#inputTools{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.briefBtns button,#inputTools button{padding:7px 11px;font-size:12.5px}
+#begin{background:#6542dc;color:white;border-color:transparent;flex:1}
+.authorChoice{border-top:1px solid var(--line);margin-top:16px;padding-top:15px}
+#briefDialog{width:min(95vw,650px)}
+#briefOutput{margin:14px 0;width:100%}
+#planNote:empty{display:none}
+#researchSettings{margin-top:18px}
+#researchSettings label{font-size:13px}
+#beats label.beat{display:grid}
+#beats .beatText{display:grid}
+#beats textarea{width:100%}
+#scenePanel label{margin-bottom:8px}
+#send:disabled{opacity:.55}
+@media(max-width:600px){
+  #mode button{font-size:11.5px}
+  #beats label.beat{grid-template-columns:minmax(0,1fr);gap:6px}
+  #beats .beatText{display:flex}
+}
+
+.briefJump{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.briefJump span{font-size:12px;color:#31715e}
+#myFlowNote{border-left:3px solid #7450d7;border-radius:0 8px 8px 0;background:#f2effe;color:#53388b;font-size:14px;padding:10px 14px;white-space:pre-wrap;overflow-wrap:anywhere}
+#myFlowNote:before{content:'MY DIRECTION';display:block;font-weight:700;font-size:10px;letter-spacing:1px;margin-bottom:3px}
+#quickFields{scroll-margin-top:100px}
+#beats .beatText small{font-size:11px;color:var(--muted)}
+#mainCategory,#quickFields,#quickFields label,#quickFields select{min-width:0}
+#phaseInputs [hidden],.writing .brief [hidden]{display:none!important}

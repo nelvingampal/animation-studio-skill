@@ -1,3 +1,4 @@
+import {connectTimeline} from './cut.js';
 import {styles} from './catalog.js';
 import {controls} from './storyboard.mjs';
 
@@ -22,6 +23,38 @@ export function connect(get,form){
   let job,board,tab=0,selected=0,follow=true,dirty=false,preview=null,stopAt=null;
   let previewObserver=null;
   let base='',timer,lastFrame,version='',liveScene;
+  let seekTime=null;
+  const timeline=connectTimeline(get,{
+    job:()=>job,follow:()=>follow,dirty:()=>dirty,
+    play(t){
+      get('live').click();
+      video.currentTime=t;
+      video.play().catch(e=>issue(e.message));
+    },
+    changed(){setDirty();},
+    jump(t,index,type,which){
+      selected=index;
+      tab=type==='lines'?3:type==='shots'?0:2;
+      markShot(index);
+      inspect();
+      const control=tab===2?editor.querySelectorAll('.asset')[which]:tab===3?editor.querySelectorAll('label')[which]:null;
+      if(control){
+        control.classList.add('picked');
+        editor.scrollTop=control.offsetTop-editor.offsetTop-12;
+      }
+      stopAt=null;
+      video.pause();
+      if(job.status==='done'&&!dirty){
+        if(!follow||video.getAttribute('src')!==base+'video.mp4')get('live').click();
+        video.currentTime=t;
+        get('screenTitle').textContent='Cut • Shot '+(index+1);
+      }else{
+        seekTime=t;
+        if(liveScene||preview)focusView();
+        else previewShot();
+      }
+    }
+  });
   const url=id=>'/src/start.html?project='+encodeURIComponent(id);
   get('library').onclick=async ()=>{
     get('history').textContent='Opening projects…';
@@ -77,20 +110,28 @@ export function connect(get,form){
   function monitor(){
     const done=job.status==='done';
     get('live').hidden=follow;
+    get('live').textContent=done?'Back to MP4':'Follow render';
     get('watch').hidden=!done||!board||follow;
     if(!follow)return;
     get('screenTitle').textContent=done?'Final cut':job.step===4?'Live render':'Scene preview';
     if(done){
       waiting.hidden=image.hidden=true;
       video.hidden=false;
-      if(video.getAttribute('src')!==base+'video.mp4')video.src=base+'video.mp4';
+      if(video.getAttribute('src')!==base+'video.mp4'){
+        video.src=base+'video.mp4';
+        markShot(0);
+        timeline.tick(0);
+      }
       return;
     }
     const frame=job.frame??job.still;
     if(Number.isFinite(frame)){
       const folder=job.frame===null?'stills':'frames';
       const n=Math.min(frame,job.total-1);
-      if(board)markShot(Math.max(0,board.shots.findIndex(s=>s.end>n/job.brief.fps)));
+      if(board){
+        const hit=board.shots.findIndex(s=>s.end>n/job.brief.fps);
+        markShot(hit<0?board.shots.length-1:hit);
+      }
       drawFrame(base+folder+'/'+frameName(n));
     }else if(job.board){
       if(Number.isInteger(job.portrait)){
@@ -109,9 +150,13 @@ export function connect(get,form){
     const pose=current.actors[current.focus];
     Object.assign(pose,{action:shot.action,expression:shot.expression});
     if(liveScene.plan.subtitles)liveScene.plan.subtitles=board.lines;
-    liveScene.renderFrame(Math.floor((shot.start+shot.end)*.5*job.brief.fps));
+    const at=seekTime!==null&&seekTime>=shot.start&&seekTime<shot.end?seekTime:(shot.start+shot.end)/2;
+    liveScene.renderFrame(Math.floor(at*job.brief.fps));
+    timeline.tick(at);
+    get('screenTitle').textContent='Shot '+(selected+1)+' • Live preview';
   }
   function previewShot(){
+    if(liveScene&&preview&&tab!==1){focusView();return;}
     clearPreview();
     follow=false;
     lastFrame=null;
@@ -161,11 +206,15 @@ export function connect(get,form){
   }
   function markShot(i){
     if(!board)return;
+    if(follow&&selected!==i&&!dirty&&tab===0&&!editor.contains(document.activeElement)){
+      selected=i;inspect();
+    }
     [...tape.children].forEach((b,n)=>b.classList.toggle('on',i===n));
     const s=board.shots[i];
     get('shotInfo').textContent='Shot '+(i+1)+' / '+board.shots.length+'   •   '+stamp(s.start)+' – '+stamp(s.end);
   }
   function selectShot(index){
+    seekTime=null;
     selected=index;
     markShot(index);
     tab=0;
@@ -196,7 +245,7 @@ export function connect(get,form){
       }
     }
     for(const img of tape.querySelectorAll('img[data-source]')){
-      if(job.step>=4||Number.isFinite(job.still)&&job.still>=Number(img.dataset.frame)){
+      if(job.status==='done'||job.step>=4||Number.isFinite(job.still)&&job.still>=Number(img.dataset.frame)){
         img.src=img.dataset.source;
         img.removeAttribute('data-source');
       }
@@ -206,6 +255,8 @@ export function connect(get,form){
     dirty=true;
     get('editNote').textContent='Edits are staged. Render a new version to apply them and keep this cut.';
     get('again').disabled=job.status==='running';
+    timeline.arrange();
+    get('cutMode').textContent='Pending edits';
     focusView();
   }
   function field(box,object,key,name,options){
@@ -221,7 +272,16 @@ export function connect(get,form){
     }
     input.value=object[key];
     input.onchange=()=>{
-      object[key]=input.type==='number'?input.valueAsNumber:input.value;
+      if(!input.checkValidity()||input.type==='number'&&!Number.isFinite(input.valueAsNumber)){
+        input.value=object[key];return;
+      }
+      if(key==='start'){
+        const span=object.sourceLength??object.end-object.start;
+        object.sourceLength=span;
+        object.start=Math.min(input.valueAsNumber,job.duration-1/job.brief.fps);
+        input.value=object.start;
+        object.end=Math.min(job.duration,object.start+span);
+      }else object[key]=input.type==='number'?input.valueAsNumber:input.value;
       setDirty();
       if(tab===1){
         const index=board.shots.findIndex(s=>s.focus===object.id);
@@ -235,6 +295,7 @@ export function connect(get,form){
   }
   function inspect(){
     editor.replaceChildren();
+    editor.scrollTop=0;
     [...get('tabs').children].forEach((b,i)=>b.classList.toggle('on',i===tab));
     if(!board){editor.append(el('p','Reading your script to find the cast and story beats…'));return;}
     const {shots,cast,lines,audio}=board;
@@ -307,6 +368,10 @@ export function connect(get,form){
         input.oninput=()=>{
           line.text=input.value;
           setDirty();
+          if(!liveScene&&!preview){
+            selected=Math.max(0,board.shots.findIndex(s=>s.end>line.start));
+            seekTime=line.start;markShot(selected);previewShot();
+          }
         };
         field.append(time,input);
         editor.append(field);
@@ -317,7 +382,11 @@ export function connect(get,form){
     updateImages();
     if(!dirty)get('editNote').textContent='Click a shot to preview changes. Render a new version to save your edits.';
   }
-  get('live').onclick=()=>{clearPreview();follow=true;monitor();};
+  get('live').onclick=()=>{
+    clearPreview();follow=true;lastFrame=null;seekTime=null;
+    monitor();
+    if(job.status==='done')video.currentTime=timeline.position();
+  };
   get('watch').onclick=()=>{
     get('live').click();
     const shot=board.shots[selected];
@@ -327,7 +396,11 @@ export function connect(get,form){
   };
   video.ontimeupdate=()=>{
     if(stopAt!==null&&video.currentTime>=stopAt){video.pause();stopAt=null;}
-    if(follow&&board)markShot(Math.max(0,board.shots.findIndex(s=>s.end>video.currentTime)));
+    if(follow&&board&&!video.hidden)timeline.tick(video.currentTime);
+    if(follow&&board&&!video.hidden){
+      const next=board.shots.findIndex(s=>s.end>video.currentTime);
+      markShot(next<0?board.shots.length-1:next);
+    }
   };
   function resultLinks(){
     get('downloads').replaceChildren();
@@ -355,6 +428,7 @@ export function connect(get,form){
     if(version!==ident){
       version=ident;
       clearPreview();
+      seekTime=null;
       follow=true;lastFrame=null;board=null;selected=0;dirty=false;tab=0;
       base='/output/'+job.id+'/v'+job.revision+'/';
       image.hidden=video.hidden=true;
@@ -377,6 +451,7 @@ export function connect(get,form){
       inspect();
       get('spec').textContent+=' • '+job.duration.toFixed(2)+'s • '+board.shots.length+' shots';
     }
+    timeline.update(job,board);
     if(board)updateImages();
     get('state').className=status;
     get('state').textContent=done?'Ready to watch':active?'In production':'Needs attention';
@@ -388,9 +463,17 @@ export function connect(get,form){
       node.firstChild.textContent=complete?'✓':i+1;
     });
     get('progress').value=[3,10,18,24,32+60*(frame||0)/(total||1),95,100][step];
+    const progress=Math.round(get('progress').value);
+    get('renderPercent').textContent=progress+'%';
+    const origin=events[0]?.time||job.created;
+    const elapsed=Math.max(0,((active?Date.now():events.at(-1)?.time||origin)-origin)/1000);
+    get('elapsedStatus').textContent=(done?'Finished in ':'Elapsed ')+stamp(elapsed);
+    get('renderBadge').hidden=!active;
+    get('renderBadge').textContent=step===4?'●  Rendering '+Math.min(total,frame||0)+' / '+total:stages[step];
     get('activityList').replaceChildren(...events.map(e=>el('li',new Date(e.time).toLocaleTimeString()+'  '+e.message)));
     get('again').hidden=!board||active;
     get('again').disabled=false;
+    if(dirty)get('editNote').textContent='Pending edits • export a new version to update picture and sound.';
     get('downloads').hidden=!done;
     if(done)resultLinks();
     get('watch').hidden=!done||follow;
@@ -425,6 +508,7 @@ export function connect(get,form){
   }
   get('again').onclick=async ()=>{
     get('again').disabled=true;
+    video.pause();
     try{
       const next=await api(endpoint+'/'+job.id,JSON.stringify({...board,revision:job.revision}));
       paint(next);

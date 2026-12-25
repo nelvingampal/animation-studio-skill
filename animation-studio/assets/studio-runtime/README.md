@@ -1,6 +1,12 @@
 # Cartoon Animation Studio
 
-## Write and animate • v0.9
+## Script ko and the live editor · v0.10
+
+1. Open **Content Studio → Script ko**. Select any of the 160 v34 categories or use your topic. Choose the duration, language, format and style. Full Mode guides you through channel identity, category, length, language, style, topic, format and review. The 10 offline story angles are writing prompts. Enable AI assistance only for explicit model requests.
+2. Set **Story flow**. Choose a preset, or use **Custom** and enter one section per line, optionally with start times such as 00:00 Hook, 00:03 Flashback, 00:18 Twist and 00:26 Ending for a 30-second reel. Choose **Apply timing** when changing an existing draft. Type, paste or import your own spoken lines, then finalize. Use **Copy writing brief** to bring your plan to another editor. A manual draft and local timing incur zero AI writing calls.
+3. Watch the production desk as frames render. Click or scrub the ruler, choose a shot, and adjust staging, camera, expression or text. Zoom the timeline or drag an SFX or music clip to change its start. The mix waveform reflects the last rendered track. Play cut plays the encoded MP4. Pending edits apply on **Render new version**. Previous exports are available from the version picker.
+
+## Write and animate
 
 1. Open **Start Animation Studio.cmd** on the laptop. Choose **Content Studio** for the v34 script editor. Try the sample, paste your narration, or use Quick Mode or Full Mode with 160 categories. Try “30 seconds | Taglish | May kumatok sa pinto ng batang mag-isa sa bahay”. Edit the timestamped lines. Post copy, hashtags and research stay in the script workspace. Drafts are saved in the current browser and local address.
 2. Choose **Finalize & animate** to transfer the title, narration, duration and available scene directions. Scripts over five minutes are split into selectable parts. You can also open Animation Studio and paste a script directly. Pick a cartoon style, attach your recording and upload your own music if desired. **Smart SFX** uses a local phrase classifier and 12 AI-generated effects. Listen, mute matches or place cues by time. **Manual** uses custom placements and your effects files. **Off** skips separate effects and preserves an uploaded mix. A voice recording takes priority over draft timecodes.
