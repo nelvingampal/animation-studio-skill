@@ -14,7 +14,7 @@ Open Animation Studio and paste a script or finalize one in Content Studio. The 
 For optional narration, open **Generate narration with Gemini**, confirm that the API project has billing disabled, enter the key, and generate the track. Windows protects the saved key for your OS account. Only the speech request uses this key. Final pricing and quota eligibility are controlled by Google.
 
 
-## Your topic or 10 suggestions • v0.14.2
+## Your topic or 10 suggestions • v0.14.3
 
 Choose **May topic ako** to type your own idea. Or choose **AI ang mag-suggest** and click **Suggest 10 topics**. Leave category and theme blank for a mixed list. Pick a numbered card to fill the editable topic. Return to the saved list anytime in the same draft. Only the topic request goes to Codex when you click Suggest. Writing a script is a separate opt-in. The offline story angles use local templates.
 
@@ -106,3 +106,5 @@ Dependencies are locked. [Three.js](https://threejs.org/docs/) · [Playwright](h
 [Verification report](docs/verification.md) records actual tests, visual findings and cross-agent limits.
 
 The original [Ang Munting Liham](projects/story-demo/brief.md) plan demonstrates the story workflow. Preview it with `node src/render.mjs --plan projects/story-demo/scene.json --out output/story-demo --width 360 --height 640 --stills-only`.
+
+Google quota messages show the reported allowance, not successful output counts. The narration panel estimates new requests using local scene caches and honors provider retry waits across reloads.

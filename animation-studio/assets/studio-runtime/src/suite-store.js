@@ -27,4 +27,4 @@ export const duration=p=>p.scenes.reduce((t,s)=>t+s.seconds,0);
 export const stamp=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 export const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const opts=(list,value)=>list.map(item=>{const [v,label]=Array.isArray(item)?item:[item,item];return '<option value="'+esc(v)+'" '+(value===v?'selected':'')+'>'+esc(label)+'</option>';}).join('');
-export async function api(route,body){const res=await fetch('/api/'+route,body?{method:'POST',headers:{'Content-Type':'application/json','x-animation-studio':'local'},body:JSON.stringify(body)}:{});if(!res.ok)throw Error((await res.json()).error||'Request failed.');return res;}
+export async function api(route,body){const res=await fetch('/api/'+route,body?{method:'POST',headers:{'Content-Type':'application/json','x-animation-studio':'local'},body:JSON.stringify(body)}:{});if(!res.ok){const data=await res.json();const error=Error(data.error||'Request failed.');error.httpStatus=res.status;error.retrySeconds=Number(data.retrySeconds)||0;throw error;}return res;}

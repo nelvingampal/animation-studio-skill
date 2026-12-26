@@ -9,7 +9,7 @@ export async function googleError(response){
   const wait=retrySeconds?' Google advises waiting about '+(hours?hours+'h ':'')+minutes+'m before retrying.':' Check the reset time in Google AI Studio.';
   const cap=/^\d+$/.test(String(daily?.quotaValue||''))?Number(daily.quotaValue):null;
   const message=response.status===429?
-    (daily?'Gemini daily narration quota reached'+(cap!==null?' ('+cap+' requests per project for this model).':'.'):'Gemini request limit reached.')+wait+' Completed scene recordings stay saved. You can also upload your narration.':
+    (daily?'Google blocked narration under the daily model quota.'+(cap!==null?' Reported project limit: '+cap+' requests/day.':''):'Gemini request limit reached.')+wait+' Check actual project usage in Google AI Studio. Finished scene recordings stay saved.':
     response.status===401||response.status===403?'Google denied access. Check the API key and model permissions in Google AI Studio.':
     response.status===400?'Google rejected the narration request. Check the selected voice, text length and supported model.':
     'Google narration is unavailable (HTTP '+response.status+'). Try again later.';

@@ -5,7 +5,7 @@ import {voiceOptions as voices} from './google-voices.js';
 export function voicePanel(p,ui,refresh){
   p.customVoice||=localStorage.getItem('aiStudio.myVoice')||'';
   const el=document.querySelector('#leftpane');
-  el.innerHTML='<h3>Google narration</h3><small>30 Gemini voices · <a href="https://aistudio.google.com/generate-speech" target="_blank" rel="noreferrer">Google voice studio ↗</a></small><label>Find a voice<input id="voiceSearch" type="search" placeholder="Name or tone, e.g. warm"></label><label>Narrator<select id="speaker">'+opts([...voices,...(p.customVoice?[[p.customVoice,'My own voice']]:[])],p.voice)+'</select></label><label>Language<select id="vlang">'+opts(['Filipino','Taglish','English','Bisaya'],p.language)+'</select></label><label>Storytelling style<select id="preset"><option value="">Choose delivery…</option><option>Warm Filipino storyteller, like talking to a friend</option><option>Calm documentary narrator with measured pauses</option><option>Expressive bedtime storyteller, soft and unhurried</option><option>Lively Taglish conversation with subtle emphasis</option></select></label><label>Voice direction<textarea id="delivery" maxlength="200">'+esc(p.style)+'</textarea></label><label><input type="checkbox" id="free"> My API project has billing disabled.</label><button id="sampleVoice">Hear voice sample</button><button class="primary" id="makeVoice">Generate narration</button><audio controls id="listen" hidden style="width:100%"></audio><p id="voiceMsg" role="status"></p><button id="openKey">Gemini key settings</button><details><summary>Use my own voice</summary><p>Upload two WAV files. Google checks the same speaker in both and stores the verified voice profile in your Google project.</p><label>Natural speech · 10–30 seconds<input type="file" id="reference" accept=".wav"></label><label>Spoken consent<input type="file" id="permission" accept=".wav"></label><p><small>Read Google’s exact consent phrase in your own voice. <a href="https://aistudio.google.com/docs/voice-replication#consent-phrases-by-language" target="_blank" rel="noreferrer">View consent phrases ↗</a></small></p><label><input type="checkbox" id="own"> These recordings are of me. I authorize sending both to Google to create my reusable voice.</label><button id="replicate">Create my narrator</button></details><hr><label>Use my recorded narration<input id="importVoice" type="file" accept="audio/*"></label><label>My music<input id="importMusic" type="file" accept="audio/*"></label>';
+  el.innerHTML='<h3>Google narration</h3><small>30 Gemini voices · <a href="https://aistudio.google.com/generate-speech" target="_blank" rel="noreferrer">Google voice studio ↗</a></small><label>Find a voice<input id="voiceSearch" type="search" placeholder="Name or tone, e.g. warm"></label><label>Narrator<select id="speaker">'+opts([...voices,...(p.customVoice?[[p.customVoice,'My own voice']]:[])],p.voice)+'</select></label><label>Language<select id="vlang">'+opts(['Filipino','Taglish','English','Bisaya'],p.language)+'</select></label><label>Storytelling style<select id="preset"><option value="">Choose delivery…</option><option>Warm Filipino storyteller, like talking to a friend</option><option>Calm documentary narrator with measured pauses</option><option>Expressive bedtime storyteller, soft and unhurried</option><option>Lively Taglish conversation with subtle emphasis</option></select></label><label>Voice direction<textarea id="delivery" maxlength="200">'+esc(p.style)+'</textarea></label><label><input type="checkbox" id="free"> My API project has billing disabled.</label><button id="sampleVoice">Hear voice sample</button><button class="primary" id="makeVoice">Generate narration</button><small id="requestCount"></small><small>Each new voice sample sends one speech request. <a href="https://aistudio.google.com/rate-limit" target="_blank" rel="noreferrer">Check actual Google API usage ↗</a></small><audio controls id="listen" hidden style="width:100%"></audio><p id="voiceMsg" role="status"></p><button id="openKey">Gemini key settings</button><details><summary>Use my own voice</summary><p>Upload two WAV files. Google checks the same speaker in both and stores the verified voice profile in your Google project.</p><label>Natural speech · 10–30 seconds<input type="file" id="reference" accept=".wav"></label><label>Spoken consent<input type="file" id="permission" accept=".wav"></label><p><small>Read Google’s exact consent phrase in your own voice. <a href="https://aistudio.google.com/docs/voice-replication#consent-phrases-by-language" target="_blank" rel="noreferrer">View consent phrases ↗</a></small></p><label><input type="checkbox" id="own"> These recordings are of me. I authorize sending both to Google to create my reusable voice.</label><button id="replicate">Create my narrator</button></details><hr><label>Use my recorded narration<input id="importVoice" type="file" accept="audio/*"></label><label>My music<input id="importMusic" type="file" accept="audio/*"></label>';
   let disposed=false;const previewUrls=[];
   const q=s=>el.querySelector(s);
   const expected=scriptKey(p);
@@ -33,12 +33,31 @@ export function voicePanel(p,ui,refresh){
   };
   function busy(val){for(const input of el.querySelectorAll('button,input,select,textarea'))input.disabled=val;}
   const message=q('#voiceMsg'),player=q('#listen');
-  async function speech(text,config){
+  async function speechCacheKey(text,config){
     const fingerprint=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify({text,...config}))))).map(n=>n.toString(16).padStart(2,'0')).join('');
-    const key='speech-cache/'+fingerprint;
+    return 'speech-cache/'+fingerprint;
+  }
+  const cooldownKey=()=>p.voice?.startsWith('voice_')?'aiStudio.customVoiceCooldown':'aiStudio.prebuiltVoiceCooldown';
+  async function showRequestCount(){
+    const config={voice:p.voice,language:p.language,style:p.style};
+    const cached=await Promise.all(snapshot.map(async text=>!!await media(p.id,await speechCacheKey(text,config))));
+    if(disposed)return;
+    q('#requestCount').textContent='Full narration · up to '+cached.filter(v=>!v).length+' new requests · '+cached.filter(Boolean).length+' saved scene recordings.';
+  }
+  showRequestCount().catch(()=>{});
+  for(const id of ['#speaker','#vlang','#delivery','#preset'])q(id).addEventListener('change',()=>showRequestCount().catch(()=>{}));
+  async function speech(text,config){
+    const key=await speechCacheKey(text,config);
     const saved=await media(p.id,key);
     if(saved)return saved;
-    const blob=await(await api('providers/voice',{free:true,...config,script:text})).blob();
+    const waitUntil=Number(localStorage.getItem(cooldownKey()))||0;
+    if(waitUntil>Date.now())throw Error('Google requested a wait until '+new Date(waitUntil).toLocaleString()+'. Check project usage in Google AI Studio before retrying.');
+    let blob;
+    try{blob=await(await api('providers/voice',{free:true,...config,script:text})).blob();}
+    catch(e){
+      if(e.httpStatus===429&&e.retrySeconds>0)localStorage.setItem(cooldownKey(),String(Date.now()+e.retrySeconds*1000));
+      throw e;
+    }
     await measure(blob);
     await media(p.id,key,blob);
     return blob;
@@ -69,7 +88,7 @@ export function voicePanel(p,ui,refresh){
         await attachNarration(p,joined.blob,joined.lengths,'Measured narration per scene','Gemini · '+narrator,expected);
         if(!disposed){refresh();ui.notice('Narration ready. Scene timing follows the generated voice.');}
       }
-    }catch(e){if(!disposed)message.textContent=e.message;}finally{if(!disposed)busy(false);}
+    }catch(e){if(!disposed){message.textContent=e.message;showRequestCount().catch(()=>{});}}finally{if(!disposed)busy(false);}
   }
   q('#sampleVoice').onclick=()=>make(true);q('#makeVoice').onclick=()=>make(false);
   q('#replicate').onclick=async()=>{
