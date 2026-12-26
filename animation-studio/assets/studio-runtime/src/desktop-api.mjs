@@ -5,7 +5,7 @@ import {productionApi} from './production.mjs';
 import {readdir,readFile,stat} from 'node:fs/promises';
 import path from 'node:path';
 import {randomUUID} from 'node:crypto';
-import {spawn} from 'node:child_process';
+import {spawn,execFile} from 'node:child_process';
 import {styles} from './catalog.js';
 
 const RESOLUTIONS={'270x480':[270,480],'540x960':[540,960],'720x1280':[720,1280],'1080x1920':[1080,1920]};
@@ -20,6 +20,11 @@ async function readJson(req,max=4096){
 function inside(root,file){const rel=path.relative(root,file);return !(!rel||rel.startsWith('..')||path.isAbsolute(rel));}
 async function accessible(file){try{return (await stat(file)).isFile();}catch{return false;}}
 
+let encoderCheck;
+function encoderStatus(){
+  const check=bin=>new Promise(resolve=>execFile(bin,['-version'],{windowsHide:true,timeout:5000},err=>resolve(!err)));
+  return encoderCheck||=(Promise.all(['ffmpeg','ffprobe'].map(check)).then(result=>({ready:result.every(Boolean)})));
+}
 export function createDesktopApi(root,version){
   const jobs=new Map();let running=null;
   const stories=productionApi(root,()=>Boolean(running));
@@ -81,6 +86,7 @@ export function createDesktopApi(root,version){
       try{
         if(req.headers.origin&&req.headers.origin!=='http://'+host)throw Error('Local origin required.');
         if(route==='/api/providers/status'&&req.method==='GET')json(res,200,await providerStatus());
+        else if(route==='/api/providers/encoder'&&req.method==='GET')json(res,200,await encoderStatus());
         else if(route==='/api/providers/usage'&&req.method==='GET'){
           const [codex,google]=await Promise.all([codexWindows().catch(()=>[]),googleWindows().catch(()=>[])]);
           json(res,200,{codex,google,checked:new Date().toISOString()});

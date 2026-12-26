@@ -18,7 +18,7 @@ try{
   await page.click('[data-tool=Audio]');assert.equal(await page.locator('#speaker option').count(),30);await page.fill('#voiceSearch','upbeat');await page.selectOption('#speaker','Puck');await page.fill('#delivery','Relaxed Filipino storytelling');
   await page.route('**/api/providers/voice',async route=>{const b=route.request().postDataJSON();assert.equal(b.voice,'Puck');assert.equal(b.style,'Relaxed Filipino storytelling');await route.fulfill({status:429,json:{error:'Quota test'}});});
   await page.check('#free');await page.click('#sampleVoice');await page.waitForFunction(()=>document.querySelector('#voiceMsg')?.textContent==='Quota test');
-  await page.click('[data-tool="AI Gen"]');await page.selectOption('#runDirector','local');await page.uncheck('#runReview');
+  await page.click('[data-tool="AI Gen"]');assert.equal(await page.locator('[data-style] img').count(),10);await page.locator('[data-style="low-poly"]').click();await page.selectOption('#runQuality','1080');assert.match(await page.locator('#runQuality option:checked').innerText(),/1920 × 1080/);await page.selectOption('#runQuality','270');await page.selectOption('#runMove','orbit');await page.selectOption('#runLight','golden');await page.selectOption('#runDirector','local');await page.uncheck('#runReview');
   await page.click('#startRun');await page.locator('#runMonitor .runEvents li').first().waitFor();
   await page.reload();await page.locator('#runMonitor a[download]').waitFor({timeout:180000});
   assert.match(await page.textContent('#runMonitor'),/Shot decisions/);

@@ -1,8 +1,17 @@
 import {media,save,duration,esc,opts} from './suite-store.js';
-import {styles} from './catalog.js';
+import {styles,directions,cameraMoves} from './catalog.js';
 
 export function productionControls(p){
-  return '<div class="productionControls"><h3>Cartoon production</h3><label>Cartoon style<select id="runStyle">'+opts(Object.entries(styles).map(([key,s])=>[key,s.label]),p.runStyle||'low-poly')+'</select></label><label>Director<select id="runDirector">'+opts([['google','Google · Antigravity'],['local','Local · offline']],p.runDirector||'google')+'</select></label><label>Render quality<select id="runQuality">'+opts([['270','Draft · 270p, 12 fps'],['540','Standard · 540p, 24 fps'],['720','HD · 720p, 24 fps']],p.runQuality||'270')+'</select></label><label><input type="checkbox" id="runReview" '+(p.runReview===false?'':'checked')+'> Codex review after render</label><small>Start sends the timed script and shot notes to the selected director. Smart FX uses the local sound bank.</small><button class="primary" id="startRun">Start production</button></div>';
+  const style=p.runStyle||'low-poly';
+  const stylesMenu=Object.entries(styles).map(([k,v])=>'<button type="button" class="styleTile" data-style="'+k+'" aria-pressed="'+(k===style)+'"><img src="/src/styles/'+k+'.jpg" alt=""><span>'+esc(v.label)+'</span></button>').join('');
+  const dimensions=n=>{const long=n*16/9;return p.format==='1:1'?n+' × '+n:p.format==='9:16'?n+' × '+long:long+' × '+n;};
+  return '<div class="productionControls"><h3>Cartoon production</h3><details open><summary>Cartoon style · <span id="styleLabel">'+esc(styles[style].label)+'</span></summary><div class="styleGallery">'+stylesMenu+'</div></details>'+
+    '<label>Director<select id="runDirector">'+opts([['google','Google · Antigravity'],['local','Local · offline']],p.runDirector||'google')+'</select></label>'+
+    '<label>Camera movement<select id="runMove">'+opts([['','Automatic per shot'],...cameraMoves.map(k=>[k,k])],p.runMove||'')+'</select></label>'+
+    '<label>Lighting<select id="runLight">'+opts([['','Automatic per shot'],...Object.keys(directions).map(k=>[k,k])],p.runLight||'')+'</select></label>'+
+    '<label>Render quality<select id="runQuality">'+opts([270,540,720,1080].map((n,i)=>[String(n),['Draft','Standard','HD','Full HD'][i]+' · '+dimensions(n)+' · '+(n===270?12:24)+' fps']),p.runQuality||'270')+'</select></label>'+
+    '<small>Higher resolution adds detail and takes longer to render on this laptop.</small><small id="encoderState">Checking local encoder…</small>'+
+    '<label><input type="checkbox" id="runReview" '+(p.runReview===false?'':'checked')+'> Codex review after render</label><button class="primary" id="startRun">Start production</button></div>';
 }
 export function createRunMonitor(p,ui){
   const host=document.getElementById('runMonitor');
@@ -47,7 +56,7 @@ export function createRunMonitor(p,ui){
       if(!p.scenes.length||p.scenes.some(s=>!s.text.trim())||duration(p)>300)throw Error('Fill every narration line and use up to five minutes per cartoon.');
       const form=new FormData();let end=0;
       const lines=p.scenes.map(s=>{const start=end;end+=s.seconds;return {text:s.text.trim(),start,end,scene:{action:s.visual}};});
-      for(const [key,val] of Object.entries({title:p.title,script:lines.map(l=>l.text).join('\n'),authorTiming:JSON.stringify({lines}),styles:p.runStyle||'low-poly',director:p.runDirector||'google',resolution:p.runQuality||'270',fps:(p.runQuality||'270')==='270'?'12':'24',format:p.format==='16:9'?'horizontal':p.format==='1:1'?'square':'vertical',shadows:'standard',captions:p.captions===false?'off':'on',lighting:'',move:'',target:String(end),reviewCut:p.runReview===false?'off':'on',fxMode:'auto'}))form.set(key,val);
+      for(const [key,val] of Object.entries({title:p.title,script:lines.map(l=>l.text).join('\n'),authorTiming:JSON.stringify({lines}),styles:p.runStyle||'low-poly',director:p.runDirector||'google',resolution:p.runQuality||'270',fps:(p.runQuality||'270')==='270'?'12':'24',format:p.format==='16:9'?'horizontal':p.format==='1:1'?'square':'vertical',shadows:'standard',captions:p.captions===false?'off':'on',lighting:p.runLight||'',move:p.runMove||'',target:String(end),reviewCut:p.runReview===false?'off':'on',fxMode:'auto'}))form.set(key,val);
       for(const kind of ['voice','music']){const file=await media(p.id,kind);if(file)form.append(kind,file,file.name||'Narration.wav');}
       const response=await fetch('/api/stories',{method:'POST',headers:{'x-animation-studio':'local'},body:form});
       const data=await response.json();if(!response.ok)throw Error(data.error||'Production could not start.');
@@ -56,7 +65,13 @@ export function createRunMonitor(p,ui){
     }catch(e){if(!disposed)ui.notice(e.message);}finally{pending=false;if(!disposed)setEnabled();}
   }
   function bind(){
-    for(const k of ['runStyle','runDirector','runQuality','runReview']){
+    document.querySelectorAll('[data-style]').forEach(button=>button.onclick=()=>{
+      p.runStyle=button.dataset.style;save(p);document.getElementById('styleLabel').textContent=styles[p.runStyle].label;
+      document.querySelectorAll('[data-style]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+    });
+    const encoder=document.getElementById('encoderState');
+    fetch('/api/providers/encoder').then(r=>r.json()).then(data=>encoder.textContent=data.ready?'FFmpeg and FFprobe ready on this laptop.':(data.error||'Encoder unavailable. Run the Studio repair launcher.')).catch(()=>encoder.textContent='Encoder status unavailable.');
+    for(const k of ['runMove','runLight','runDirector','runQuality','runReview']){
       const input=document.getElementById(k);input.onchange=()=>{p[k]=input.type==='checkbox'?input.checked:input.value;save(p);};
     }
     document.getElementById('startRun').onclick=start;setEnabled();

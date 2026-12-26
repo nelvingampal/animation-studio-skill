@@ -29,6 +29,8 @@ const str={type:'string'};
 const arr=items=>({type:'array',items});
 const obj=properties=>({type:'object',properties,required:Object.keys(properties),additionalProperties:false});
 const output={
+  angles:obj({angles:arr(obj({title:str,hook:str,reason:str,style:{type:'string',enum:styles.slice(0,-1)},fiction:{type:'boolean'}}))}),
+  draft:obj({title:str,beats:arr(obj({spoken:str,visual:str})),review:str,sources:arr(str)}),
   ideas:obj({ideas:arr(obj({title:str,premise:str,share:str,evidence:str}))}),
   scenes:obj({scenes:arr(obj({action:str,characters:str,setting:str,screen:str}))}),
   script:obj({title:str,outline:arr(str),episodes:arr(obj({title:str,spoken:arr(str),caption:str,question:str,
@@ -50,7 +52,7 @@ function normalize(input,catalog){
   if(!Object.hasOwn(output,op))throw Error('Choose script, ideas or scene breakdown.');
   const title=take('topic',op==='ideas'?600:3200);
   const category=catalog.find(x=>x.number===Number(input.category))?.label||take('category',100);
-  if(!title&&op==='script'&&!take('revision'))throw Error('Enter a specific topic or choose a suggested angle.');
+  if(!title&&['angles','draft','script'].includes(op)&&!take('revision'))throw Error('Enter a specific topic or choose a suggested angle.');
 
   const duration=Number(input.duration||30);
   if(!Number.isInteger(duration)||duration<5||duration>1800)throw Error('Choose a duration from 5 to 1800 seconds.');
@@ -88,7 +90,9 @@ export async function requestFor(root,input){
   const [low,high]=wordsFor(duration);
   const topicRule=skill.match(/^### [^\n]*5 [^\n]*\n[\s\S]*?(?=^### )/m)?.[0]||'Propose 10 distinct topics with premises and a share reason.';
   const languageRule='Use the exact selected language for the spoken lines, post copy, topic ideas and episode descriptions.';
-  const task=op==='ideas'?'Only propose topics. Do not write a script. If category and topic were left open, choose a varied mix from this v34 menu: '+menu+'\nReturn 10 original, distinct title / premise / share reason ideas for this audience. Only use a real recent URL in evidence when you actually verify it online. Otherwise use an empty evidence string.':
+  const task=op==='angles'?'Analyze the topic, optional selected premise, audience, language, requested duration and creator direction. Recommend three distinct treatments in best-fit order. Give each a specific title, example opening hook, short reason it fits, v34 style and whether it is fiction. Never disguise made-up information as fact. Do not write the script yet.':
+    op==='draft'?'Use the selected treatment supplied as direction. Produce a complete, speakable script divided into exactly '+lines.length+' beats in the same order as '+JSON.stringify(lines.map(l=>[l.label,l.start,l.end]))+'. Aim for '+low+' to '+high+' spoken words overall. For each beat, put the narrator words in spoken and a separate concrete, original cartoon staging direction in visual. Respect beat lengths. Use the selected language. Keep production notes out of speech. Give any factual checks in review and only real verified source links in sources.':
+    op==='ideas'?'Only propose topics. Do not write a script. If category and topic were left open, choose a varied mix from this v34 menu: '+menu+'\nReturn 10 original, distinct title / premise / share reason ideas for this audience. Only use a real recent URL in evidence when you actually verify it online. Otherwise use an empty evidence string.':
     op==='scenes'?'For each existing timestamped line, in order, describe action, characters and location, and any on-screen words in separate fields. Never change the narration.':
     'Produce '+(all?count:1)+' complete episode(s), beginning with episode '+(episode+1)+' of '+count+'. Create an outline with '+count+' concise plot summaries, one per episode. Follow earlier continuity. Output exactly '+lines.length+' spoken strings per episode, one for each of these intervals. '+JSON.stringify(lines.map(c=>[c.start,c.end,c.label,Math.max(1,Math.round((c.end-c.start)*2.15))]))+' The final number per interval is the target word count. Use '+low+' to '+high+' words per episode. Use no headings or timecodes inside the spoken lines. For shorts, supply caption, question, disclosure and five different hashtags. Use empty strings and arrays for unnecessary fields. State precisely what needs checking in review. A revision edits the supplied work and keeps unaffected facts, people and structure.';
   const prompt=[
@@ -96,7 +100,7 @@ export async function requestFor(root,input){
     op==='ideas'?topicRule:skill,
     op==='ideas'?'Generate in one batch, using the creator’s optional topic as inspiration. When unrestricted, vary category, audience and premise.':guide,
     languageRule,task,
-    fiction?'Fiction only. Label it as original fiction and AI-assisted.':'Keep it factual. Avoid claims beyond your evidence. Prefer sources supplied with the brief. State outstanding checks separately.',
+    op==='angles'||op==='ideas'?'Match the topic and creator brief. Clearly identify fiction; factual premises need support.':fiction?'Fiction only. Label it as original fiction and AI-assisted.':'Keep it factual. Avoid claims beyond your evidence. Prefer sources supplied with the brief. State outstanding checks separately.',
     research?'Use available web search for facts and timely topics. Return direct sources in the designated fields.':'No live search. Do not mark an idea Trending. Do not claim anything has been independently verified. No invented sources.',
     'Follow the creator’s direction and selected order of story beats. Never read the section labels or directions aloud.',
     'Return only the requested phase, not setup questions. Keep scene directions and sound cues out of spoken lines.',
@@ -176,6 +180,16 @@ export function present(result,config){
   const string=(input,limit=3000)=>String(input??'').trim().slice(0,limit);
   const list=input=>Array.isArray(input)?input:[];
   const {op,count,episode,duration,lines,all,research}=config;
+  if(op==='angles'){
+    const angles=list(result.angles).map(x=>({title:string(x.title,160),hook:string(x.hook,450),reason:string(x.reason,450),style:x.style,fiction:x.fiction===true}));
+    if(angles.length!==3||new Set(angles.map(x=>x.title)).size!==3||angles.some(x=>!x.title||!x.hook||!x.reason||!styles.includes(x.style)))throw Error('Incomplete treatments. Analyze the topic again.');
+    return {angles};
+  }
+  if(op==='draft'){
+    const beats=list(result.beats);
+    if(beats.length!==lines.length||beats.some(b=>!string(b.spoken)||!string(b.visual)))throw Error('The writer did not complete every timed scene. Your earlier draft is saved.');
+    return {title:string(result.title,150),lines:lines.map((l,i)=>({...l,text:string(beats[i].spoken,6500),visual:string(beats[i].visual,550)})),review:string(result.review,1200),sources:list(result.sources).filter(s=>typeof s==='string'&&/^https?:\/\//.test(s)).slice(0,12)};
+  }
   if(op==='ideas'){
     const ideas=list(result.ideas).slice(0,10).map(x=>({title:string(x.title,160),premise:string(x.premise,430),share:string(x.share,250),
       evidence:research&&/^https?:\/\/\S+$/i.test(x.evidence)?x.evidence:''}));
