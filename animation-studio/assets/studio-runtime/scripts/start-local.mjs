@@ -48,7 +48,7 @@ try{
     if(port!==null)break;
   }
   if(port===null)throw new Error('Unable to start the studio on ports 5200–5209. See output/launcher/server logs.');
-  const url=`http://127.0.0.1:${port}/src/start.html`;
+  const url=`http://127.0.0.1:${port}/src/projects.html`;
   console.log(`Studio ready: ${url}`);if(!noBrowser)launchBrowser(url);
   }
 }catch(error){console.error(error.message);process.exitCode=1;}

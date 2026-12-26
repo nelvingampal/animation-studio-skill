@@ -20,7 +20,7 @@ export async function serve(port=0,{control=false}={}){
         res.writeHead(404).end();return;
       }
       if(control&&route==='/'&&!req.url.includes('?')){
-        res.writeHead(302,{Location:'/src/start.html','Cache-Control':'no-store'}).end();
+        res.writeHead(302,{Location:'/src/projects.html','Cache-Control':'no-store'}).end();
         return;
       }
       const safe=route==='/'?'/index.html':route;

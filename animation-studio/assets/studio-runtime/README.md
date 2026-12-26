@@ -1,5 +1,9 @@
 # Cartoon Animation Studio
 
+## AI Studio workspace
+
+The local launcher opens Projects. Create a project, edit its scenes in Content Studio, and choose Send to Video Studio. The timeline supports your own images, narration, music, captions, transforms and a real-time video export. Projects and imported media persist in this browser profile. Select Audio for Gemini narrators or a consent-verified personal voice. Usage displays provider-reported account windows and a link to the API project dashboard. Script and clip generation in this workspace are placeholders.
+
 ## Production on your laptop
 
 Open Animation Studio and paste a script or finalize one in Content Studio. The production form selects Antigravity and Codex cut review when the Google CLI is installed. Start sends the timed story to your signed-in Google plan for direction and Smart FX. AI credit overages are disabled on that CLI invocation. Review uses the local Codex CLI after checking included allowance. With spendable credits or unavailable quota information, Studio skips the model call. Local direction and uploaded recordings also work offline. Choose a sound cue in the Audio inspector to listen, replace, move or remove it before rendering a new version.
@@ -7,7 +11,7 @@ Open Animation Studio and paste a script or finalize one in Content Studio. The 
 For optional narration, open **Generate narration with Gemini**, confirm that the API project has billing disabled, enter the key, and generate the track. Windows protects the saved key for your OS account. Only the speech request uses this key. Final pricing and quota eligibility are controlled by Google.
 
 
-## Your topic or 10 suggestions • v0.11.0
+## Your topic or 10 suggestions • v0.12.0
 
 Choose **May topic ako** to type your own idea. Or choose **AI ang mag-suggest** and click **Suggest 10 topics**. Leave category and theme blank for a mixed list. Pick a numbered card to fill the editable topic. Return to the saved list anytime in the same draft. Only the topic request goes to Codex when you click Suggest. Writing a script is a separate opt-in. The offline story angles use local templates.
 

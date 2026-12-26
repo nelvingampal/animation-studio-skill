@@ -71,7 +71,7 @@ function protect(value,decrypt=false){
   });
 }
 export async function saveKey(key,confirmed){
-  if(!confirmed||typeof key!=='string'||!/^AIza[\w-]{30,65}$/.test(key))throw Error('Use a Google AI Studio API key from a project with billing disabled.');
+  if(!confirmed||typeof key!=='string'||!/^[A-Za-z0-9._-]{20,512}$/.test(key))throw Error('Use a Google AI Studio API key from a project with billing disabled.');
   const encrypted=await protect(key);
   await mkdir(path.dirname(keyFile),{recursive:true});
   const dir=await mkdtemp(path.join(path.dirname(keyFile),'save-'));
@@ -80,11 +80,19 @@ export async function saveKey(key,confirmed){
 export async function providerStatus(){
   return {director:!!await directorBinary(),voice:await access(keyFile).then(()=>true,()=>false)};
 }
-export async function narration(text){
-  if(typeof text!=='string'||!text.trim()||text.length>6000)throw Error('Use 1 to 6,000 characters of spoken narration per recording.');
+export async function googleKey(){
   const saved=await readFile(keyFile,'utf8').catch(()=>{throw Error('Connect your free-tier Gemini key first.');});
-  const key=await protect(saved,true);
-  const response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-tts-preview:generateContent',{method:'POST',redirect:'error',signal:AbortSignal.timeout(150000),headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts:[{text:'Read the following script verbatim as spoken narration:\n'+text}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:'Kore'}}}}})});
+  return await protect(saved,true);
+}
+export async function narration(text,options={}){
+  if(typeof text!=='string'||!text.trim()||text.length>6000)throw Error('Use 1 to 6,000 characters of spoken narration per recording.');
+  const name=options.voice||'Kore';
+  const style=String(options.style||'Warm conversational storytelling').slice(0,200);
+  const language=String(options.language||'Filipino').slice(0,48);
+  if(/^voice_[\w-]{1,160}$/.test(name))return (await import('./voice-tools.mjs')).customSpeech(text,name,language+'; '+style);
+  if(!['Kore','Charon','Puck','Aoede','Leda','Orus','Zephyr','Achird','Sulafat','Algieba'].includes(name))throw Error('Choose a narrator.');
+  const key=await googleKey();
+  const response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-tts-preview:generateContent',{method:'POST',redirect:'error',signal:AbortSignal.timeout(150000),headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts:[{text:'Narrate naturally in '+language+'. Delivery: '+style+'. Use conversational pauses. Read only the following text verbatim:\n'+text}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:name}}}}})});
   if(!response.ok)throw Error('Gemini narration stopped (HTTP '+response.status+'). Check free quota and key permissions, or upload your recording.');
   const data=(await response.json()).candidates?.[0]?.content?.parts?.find(p=>p.inlineData)?.inlineData;
   if(!/^audio\/L16\b/i.test(data?.mimeType)||!data.data)throw Error('Gemini did not return PCM speech.');

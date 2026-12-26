@@ -1,5 +1,6 @@
+import {googleWindows,replicateVoice} from './voice-tools.mjs';
 import {providerStatus,saveKey,narration} from './provider.mjs';
-import {contentApi} from './content-api.mjs';
+import {contentApi,codexWindows} from './content-api.mjs';
 import {productionApi} from './production.mjs';
 import {readdir,readFile,stat} from 'node:fs/promises';
 import path from 'node:path';
@@ -80,12 +81,17 @@ export function createDesktopApi(root,version){
       try{
         if(req.headers.origin&&req.headers.origin!=='http://'+host)throw Error('Local origin required.');
         if(route==='/api/providers/status'&&req.method==='GET')json(res,200,await providerStatus());
+        else if(route==='/api/providers/usage'&&req.method==='GET'){
+          const [codex,google]=await Promise.all([codexWindows().catch(()=>[]),googleWindows().catch(()=>[])]);
+          json(res,200,{codex,google,checked:new Date().toISOString()});
+        }
         else{
           if(req.method!=='POST'||req.headers['x-animation-studio']!=='local')throw Error('Open the local Studio.');
-          const body=await readJson(req,42000);
+          const body=await readJson(req,route==='/api/providers/replicate'?17000000:42000);
           if(route==='/api/providers/key'){await saveKey(body.key,body.free===true);json(res,200,{saved:true});}
+          else if(route==='/api/providers/replicate')json(res,200,await replicateVoice(body));
           else if(route==='/api/providers/voice'&&body.free===true){
-            const bytes=await narration(body.script);
+            const bytes=await narration(body.script,body);
             res.writeHead(200,{'Content-Type':'audio/wav','Cache-Control':'no-store'});res.end(bytes);
           }else throw Error('Confirm free-tier billing before generating narration.');
         }

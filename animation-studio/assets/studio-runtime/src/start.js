@@ -138,6 +138,7 @@ function attach(kind,title,info,symbol){
     refresh();
   }
   if(kind==='voice')receiveVoice=accept;
+  if(kind==='music')receiveMusic=accept;
   input.onchange=()=>{accept([...input.files]);input.value='';};
   input.onpaste=e=>{if(e.clipboardData.files.length){e.preventDefault();accept([...e.clipboardData.files]);}};
   area.tabIndex=0;
@@ -156,7 +157,7 @@ function attach(kind,title,info,symbol){
   area.ondrop=e=>{e.preventDefault();area.classList.remove('drag');accept([...e.dataTransfer.files]);};
   remove.onclick=()=>{tracks.delete(kind);refresh();form.dispatchEvent(new Event('input',{bubbles:true}));};
 }
-let receiveVoice;
+let receiveVoice,receiveMusic;
 attach('voice','Narration / final mix','Upload or drop your voice recording','mic');
 attach('sfx','Your SFX','Optional extra clips','sfx');
 attach('music','Your music','Upload your own tracks','music');
@@ -215,17 +216,25 @@ fetch('/api/providers/status').then(r=>r.json()).then(state=>{
   get('voiceState').textContent=state.voice?'A Gemini key is saved on this laptop.':'Connect a free-tier Gemini key or upload your own narration.';
 }).catch(()=>get('directorState').textContent='Provider status unavailable.');
 async function voiceAction(save){
-  const button=get(save?'saveVoiceKey':'generateVoice'),state=get('voiceState');
-  if(!get('freeVoice').checked){state.textContent='Verify the Google project billing setting first.';return;}
+  const state=get('voiceState'), field=get('geminiKey');
+  if(!get('freeVoice').checked){state.textContent='Confirm Free Tier and disabled billing above first.';return;}
   if(!save&&(tracks.has('voice')||!script.value.trim())){state.textContent='Add your script and clear any existing narration first.';return;}
-  button.disabled=true;
-  state.textContent=save?'Saving in Windows…':'Generating narration…';
-  try{
-    const response=await fetch('/api/providers/'+(save?'key':'voice'),{method:'POST',headers:{'Content-Type':'application/json','x-animation-studio':'local'},
-      body:JSON.stringify(save?{free:true,key:get('geminiKey').value.trim()}:{free:true,script:script.value.trim()})});
+  const send=async(route,data)=>{
+    const response=await fetch('/api/providers/'+route,{method:'POST',headers:{'Content-Type':'application/json','x-animation-studio':'local'},body:JSON.stringify({...data,free:true})});
     if(!response.ok)throw Error((await response.json()).error);
-    if(save){get('geminiKey').value='';state.textContent='Key saved with Windows encryption.';}
-    else{
+    return response;
+  };
+  get('saveVoiceKey').disabled=get('generateVoice').disabled=true;
+  try{
+    if(save||field.value.trim()){
+      state.textContent='Saving key on this laptop…';
+      await send('key',{key:field.value.trim()});
+      field.value='';
+      state.textContent='Key saved with Windows encryption.';
+    }
+    if(!save){
+      state.textContent='Generating narration…';
+      const response=await send('voice',{script:script.value.trim(),voice:get('narrator').value,style:get('narratorStyle').value});
       const file=new File([await response.blob()],'Gemini narration.wav',{type:'audio/wav'});
       receiveVoice([file]);
       const player=get('voicePreview');
@@ -233,7 +242,19 @@ async function voiceAction(save){
       player.src=URL.createObjectURL(file);player.hidden=false;
       state.textContent='Narration attached. Listen before starting production.';
     }
-  }catch(e){state.textContent=e.message;}finally{button.disabled=false;}
+  }catch(e){state.textContent=e.message;}finally{get('saveVoiceKey').disabled=get('generateVoice').disabled=false;}
 }
 get('saveVoiceKey').onclick=()=>voiceAction(true);
 get('generateVoice').onclick=()=>voiceAction(false);
+
+if(new URLSearchParams(location.search).get('from')==='suite'){
+  try{
+    const {media}=await import('./suite-store.js');
+    const {key}=JSON.parse(sessionStorage.getItem('studio.handoff'));
+    for(const [track,receive] of [['voice',receiveVoice],['music',receiveMusic]]){
+      const blob=await media(key,track);
+      if(blob)receive([blob instanceof File?blob:new File([blob],'Narration.wav',{type:blob.type})]);
+    }
+    get('editScript').href='/src/projects.html#content/'+encodeURIComponent(key);
+  }catch(err){fail(err);}
+}

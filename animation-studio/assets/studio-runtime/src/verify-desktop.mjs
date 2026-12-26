@@ -9,7 +9,8 @@ try{
   browser=await chromium.launch({headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
   const page=await browser.newPage({viewport:{width:1366,height:900}});const errors=[];page.on('pageerror',e=>errors.push(String(e)));
   await page.goto(url);
-  assert.equal(new URL(page.url()).pathname,'/src/start.html');
+  assert.equal(new URL(page.url()).pathname,'/src/projects.html');
+  await page.goto(url+'/src/start.html');
   await page.waitForSelector('#styles img');
   await page.evaluate(()=>Promise.all([...document.querySelectorAll('#styles img')].map(img=>img.decode())));
   assert.equal(await page.locator('#styles img').count(),10);

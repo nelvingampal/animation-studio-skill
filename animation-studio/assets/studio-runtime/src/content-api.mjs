@@ -105,13 +105,14 @@ export async function requestFor(root,input){
   return {prompt,config,schema:output[op]};
 }
 
-export async function checkPlanAllowance(binary,env){
+export async function codexWindows(){return checkPlanAllowance(await writerPath(),process.env,true);}
+export async function checkPlanAllowance(binary,env,inspect=false){
   const child=spawn(binary,['app-server','--forced-login-method','chatgpt'],{env,windowsHide:true,stdio:['pipe','pipe','ignore']});
   const lines=createInterface({input:child.stdout});
   const send=(id,method,params)=>child.stdin.write(JSON.stringify({id,method,params})+'\n');
   child.stdin.on('error',()=>{});
   try{
-    await new Promise((resolve,reject)=>{
+    return await new Promise((resolve,reject)=>{
       const timer=setTimeout(()=>child.kill(),15000);
       child.once('close',()=>{clearTimeout(timer);reject(Error('Could not verify included Codex allowance.'));});
       child.once('error',reject);
@@ -121,6 +122,7 @@ export async function checkPlanAllowance(binary,env){
         if(msg.id===1&&msg.result)send(2,'account/rateLimits/read',{});
         if(msg.id!==2)return;
         const info=msg.result?.rateLimits, windows=[info?.primary,info?.secondary].filter(Boolean);
+        if(inspect)return resolve(windows.map(w=>({label:w.windowDurationMins+' min window',remaining:100-w.usedPercent,reset:w.resetsAt?new Date(w.resetsAt*1000).toISOString():null})));
         if(!msg.result?.ordinaryUsageAllowed||!windows.length||windows.some(w=>!(w.usedPercent<100))||
            info?.credits?.hasCredits!==false||info.credits.unlimited!==false||info.spendControlReached){
           reject(Error('Included Codex allowance could not be confirmed without spendable credits. Continue manually or check ChatGPT Usage.'));
