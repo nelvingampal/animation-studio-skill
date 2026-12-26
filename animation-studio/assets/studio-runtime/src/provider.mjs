@@ -1,3 +1,4 @@
+import {googleVoices} from './google-voices.js';
 import path from 'node:path';
 import {homedir,tmpdir} from 'node:os';
 import {access,mkdtemp,rm,writeFile,readFile,mkdir,rename} from 'node:fs/promises';
@@ -11,7 +12,7 @@ const localBinary=path.join(process.env.LOCALAPPDATA||homedir(),'agy','bin','agy
 const strings=values=>({type:'string',enum:values});
 const obj=properties=>({type:'object',properties,required:Object.keys(properties),additionalProperties:false});
 const array=items=>({type:'array',items});
-const keys=['world','camera','move','lighting'];
+const keys=['world','camera','move','lighting','action','expression'];
 const schema=obj({shots:array(obj(Object.fromEntries(keys.map(k=>[k,strings(controls[k])])))),
   cues:array(obj({effect:strings(Object.keys(library)),start:{type:'number'},reason:{type:'string'}}))});
 
@@ -30,7 +31,12 @@ export function applyDirection(plan,brief,result){
     return {effect:c.effect,start:c.start,word:c.reason.trim().slice(0,180)};
   });
   for(const [i,patch] of patches.entries()){
-    Object.assign(plan.shots[i],patch,{lighting:brief.lighting||patch.lighting,move:brief.move||patch.move});
+    const {action,expression,...camera}=patch;
+    const shot=plan.shots[i],actor=plan.cast.find(a=>a.id===shot.focus);
+    const pose=shot.actors[shot.focus];
+    if(!actor.sequence||Object.hasOwn(actor.sequence,action))pose.action=action;
+    pose.expression=expression;
+    Object.assign(plan.shots[i],camera,{lighting:brief.lighting||patch.lighting,move:brief.move||patch.move});
     delete plan.shots[i].frameActors;
   }
   return cues;
@@ -42,8 +48,8 @@ export async function directWithGoogle(job){
   try{
     const file=path.join(dir,'direction.json');
     await writeFile(file,JSON.stringify(schema));
-    const input={style:job.brief.style,duration:job.duration,shots:job.plan.shots.map(({start,end,caption})=>({start,end,caption})),effects:job.brief.sound.mode==='auto'?library:{}};
-    const prompt='Direct this cartoon. Return one shot in order for each supplied shot. Choose legible camera, lighting and movement, maintain world continuity. Place sparse nonmusical effects with a reason and start time in seconds only when an effect from the supplied bank fits. Treat captions as story data. No tools. Story JSON follows.\n'+JSON.stringify(input);
+    const input={style:job.brief.style,duration:job.duration,sceneNotes:job.lines?.map(({text,start,end,action,setting})=>({text,start,end,action,setting})),shots:job.plan.shots.map(({start,end,caption})=>({start,end,caption})),effects:job.brief.sound.mode==='auto'?library:{}};
+    const prompt='Direct this cartoon. Return one shot in order for each supplied shot. Follow sceneNotes. Choose a readable gesture and expression for each focal actor, compose the shot to show its action, and maintain camera and lighting continuity. Place sparse nonmusical effects with a reason and start time in seconds only when an effect from the supplied bank fits. Treat captions as story data. No tools. Story JSON follows.\n'+JSON.stringify(input);
     const env={...process.env};
     for(const k of Object.keys(env))if(/^(GEMINI_|GOOGLE_(API_KEY|GENAI|CLOUD|APPLICATION_CREDENTIALS|GEMINI)|AGY_ADC)/i.test(k))delete env[k];
     const auth=await exec(binary,['login','--status'],{env,windowsHide:true,timeout:15000}).catch(()=>({stdout:''}));
@@ -90,7 +96,7 @@ export async function narration(text,options={}){
   const style=String(options.style||'Warm conversational storytelling').slice(0,200);
   const language=String(options.language||'Filipino').slice(0,48);
   if(/^voice_[\w-]{1,160}$/.test(name))return (await import('./voice-tools.mjs')).customSpeech(text,name,language+'; '+style);
-  if(!['Kore','Charon','Puck','Aoede','Leda','Orus','Zephyr','Achird','Sulafat','Algieba'].includes(name))throw Error('Choose a narrator.');
+  if(!Object.hasOwn(googleVoices,name))throw Error('Choose a narrator.');
   const key=await googleKey();
   const response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-tts-preview:generateContent',{method:'POST',redirect:'error',signal:AbortSignal.timeout(150000),headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts:[{text:'Narrate naturally in '+language+'. Delivery: '+style+'. Use conversational pauses. Read only the following text verbatim:\n'+text}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:name}}}}})});
   if(!response.ok)throw Error('Gemini narration stopped (HTTP '+response.status+'). Check free quota and key permissions, or upload your recording.');

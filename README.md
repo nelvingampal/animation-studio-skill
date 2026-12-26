@@ -2,7 +2,7 @@
 
 ## AI Studio workspace
 
-The local launcher opens Projects. Create a project, edit its scenes in Content Studio, and choose Send to Video Studio. The timeline supports your own images, narration, music, captions, transforms and a real-time video export. Projects and imported media persist in this browser profile. Select Audio for Gemini narrators or a consent-verified personal voice. Usage displays provider-reported account windows and a link to the API project dashboard. Script and clip generation in this workspace are placeholders.
+The local launcher opens Projects. Create a project, edit its scenes in Content Studio, and choose Send to Video Studio. The timeline supports your own images, narration, music, captions, transforms and a real-time video export. Projects and imported media persist in this browser profile. Select Audio for Gemini narrators or a consent-verified personal voice. Usage displays provider-reported account windows and a link to the API project dashboard. Video Studio can run an Antigravity-directed cartoon and show live production events, shot decisions and sound placements. Choose from 30 Google prebuilt voices and audition a line in Audio.
 
 ## Production on your laptop
 
@@ -74,4 +74,4 @@ For a full production, the agent synchronizes your voice, places supplied music 
 
 [10 styles and camera options](animation-studio/references/options.md) · [Production choices](animation-studio/references/creative-brief.md) · [Source studio](https://github.com/nelvingampal/animation-studio)
 
-Version 0.12.0
+Version 0.13.0

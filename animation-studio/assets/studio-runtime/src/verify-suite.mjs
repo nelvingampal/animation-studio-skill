@@ -15,9 +15,13 @@ try{
   await page.screenshot({path:path.join(out,'content.png')});
   await page.click('#send');await page.waitForSelector('#canvas');assert.equal(await page.inputValue('#prompt'),'Morning at the market');
   await page.reload();await page.waitForSelector('#canvas');await page.screenshot({path:path.join(out,'video.png')});
-  await page.click('[data-tool=Audio]');await page.selectOption('#speaker','Puck');await page.fill('#delivery','Relaxed Filipino storytelling');
+  await page.click('[data-tool=Audio]');assert.equal(await page.locator('#speaker option').count(),30);await page.fill('#voiceSearch','upbeat');await page.selectOption('#speaker','Puck');await page.fill('#delivery','Relaxed Filipino storytelling');
   await page.route('**/api/providers/voice',async route=>{const b=route.request().postDataJSON();assert.equal(b.voice,'Puck');assert.equal(b.style,'Relaxed Filipino storytelling');await route.fulfill({status:429,json:{error:'Quota test'}});});
   await page.check('#free');await page.click('#sampleVoice');await page.waitForFunction(()=>document.querySelector('#voiceMsg')?.textContent==='Quota test');
+  await page.click('[data-tool="AI Gen"]');await page.selectOption('#runDirector','local');await page.uncheck('#runReview');
+  await page.click('#startRun');await page.locator('#runMonitor .runEvents li').first().waitFor();
+  await page.reload();await page.locator('#runMonitor a[download]').waitFor({timeout:180000});
+  assert.match(await page.textContent('#runMonitor'),/Shot decisions/);
   const download=page.waitForEvent('download',{timeout:20000});await page.click('#export');const file=await download;await file.saveAs(path.join(out,file.suggestedFilename()));assert((await stat(path.join(out,file.suggestedFilename()))).size>1000);
   await page.getByRole('link',{name:'Projects',exact:true}).click();await page.fill('#search','Timeline test');assert.match(await page.textContent('#rows'),/Completed/);
   await page.getByRole('link',{name:'Usage',exact:true}).click();await page.waitForFunction(()=>document.querySelector('#checked')?.textContent.startsWith('Last checked'),{},{timeout:25000});

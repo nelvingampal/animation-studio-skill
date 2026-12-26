@@ -1,3 +1,4 @@
+import {voiceOptions} from './google-voices.js';
 import {soundDesk} from './transfer.js';
 import {styles} from './catalog.js';
 import {controls} from './storyboard.mjs';
@@ -5,6 +6,8 @@ import {connect} from './workspace.js';
 
 const get=id=>document.getElementById(id);
 const form=get('choices');
+for(const [value,label] of voiceOptions)get('narrator').add(new Option(label,value));
+get('narrator').value='Charon';
 const label=(tag,text)=>Object.assign(document.createElement(tag),{textContent:text});
 const icons={
   studio:'M3 10h18v10H3z M3 10l-1-5 18-3 1 5-18 3 M7 4l4 4 M14 3l4 4 M10 13l4 2-4 2z',
