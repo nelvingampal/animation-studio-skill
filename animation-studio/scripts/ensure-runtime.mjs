@@ -23,7 +23,7 @@ function valid(root){
   if(!isStudio(root))return false;
   const manifest=JSON.parse(readFileSync(path.join(root,'package.json'),'utf8'));
   const [major,minor,patch=0]=manifest.version.split('.').map(Number);
-  return (major>0||minor>14||minor===14&&patch>=1)&&['content.html','flow.js','cut.js','provider.mjs','projects.html','suite.js','suite-production.js','google-voices.js','suite-writer.js','suite-narration.js'].every(name=>existsSync(path.join(root,'src',name)))&&existsSync(path.join(root,'.agents','skills','ai-content-studio','SKILL.md'))&&['prepare-brief.py','render-project.mjs','mix-sound.py'].every(f=>existsSync(path.join(root,'scripts',f)));
+  return (major>0||minor>14||minor===14&&patch>=2)&&['content.html','flow.js','cut.js','provider.mjs','projects.html','suite.js','suite-production.js','google-voices.js','suite-writer.js','suite-narration.js','google-error.mjs'].every(name=>existsSync(path.join(root,'src',name)))&&existsSync(path.join(root,'.agents','skills','ai-content-studio','SKILL.md'))&&['prepare-brief.py','render-project.mjs','mix-sound.py'].every(f=>existsSync(path.join(root,'scripts',f)));
 }
 function findAncestor(start){let dir=path.resolve(start);while(true){if(isStudio(dir))return dir;const parent=path.dirname(dir);if(parent===dir)return null;dir=parent;}}
 function existing(){

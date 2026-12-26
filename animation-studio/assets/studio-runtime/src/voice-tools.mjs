@@ -1,3 +1,4 @@
+import {googleError} from './google-error.mjs';
 import {directorBinary,googleKey} from './provider.mjs';
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
@@ -9,7 +10,7 @@ export async function googleWindows(){
 }
 async function googlePost(endpoint,body){
   const res=await fetch('https://generativelanguage.googleapis.com/v1beta/'+endpoint,{method:'POST',redirect:'error',signal:AbortSignal.timeout(150000),headers:{'Content-Type':'application/json','x-goog-api-key':await googleKey()},body:JSON.stringify(body)});
-  if(!res.ok)throw Error('Google declined this request (HTTP '+res.status+'). Check project access and free-tier limits.');
+  if(!res.ok)throw await googleError(res);
   return res.json();
 }
 export async function replicateVoice(body){

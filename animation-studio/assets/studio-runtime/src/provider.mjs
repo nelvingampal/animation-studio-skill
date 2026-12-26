@@ -1,3 +1,4 @@
+import {googleError} from './google-error.mjs';
 import {googleVoices} from './google-voices.js';
 import path from 'node:path';
 import {homedir,tmpdir} from 'node:os';
@@ -99,7 +100,7 @@ export async function narration(text,options={}){
   if(!Object.hasOwn(googleVoices,name))throw Error('Choose a narrator.');
   const key=await googleKey();
   const response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-tts-preview:generateContent',{method:'POST',redirect:'error',signal:AbortSignal.timeout(150000),headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts:[{text:'Narrate naturally in '+language+'. Delivery: '+style+'. Use conversational pauses. Read only the following text verbatim:\n'+text}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:name}}}}})});
-  if(!response.ok)throw Error('Gemini narration stopped (HTTP '+response.status+'). Check free quota and key permissions, or upload your recording.');
+  if(!response.ok)throw await googleError(response);
   const data=(await response.json()).candidates?.[0]?.content?.parts?.find(p=>p.inlineData)?.inlineData;
   if(!/^audio\/L16\b/i.test(data?.mimeType)||!data.data)throw Error('Gemini did not return PCM speech.');
   const pcm=Buffer.from(data.data,'base64'),rate=Number(data.mimeType.match(/rate=(\d+)/i)?.[1]||24000);

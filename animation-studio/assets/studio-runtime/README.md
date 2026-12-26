@@ -1,5 +1,8 @@
 # Cartoon Animation Studio
 
+Narration quota failures show the provider-reported daily allowance and retry delay. Completed speech clips are cached per project, script line and voice settings so retrying after a quota reset reuses finished scenes.
+
+
 ## AI Studio workspace
 
 The local launcher opens Projects. Create a project, edit its scenes in Content Studio, and choose Send to Video Studio. The timeline supports your own images, narration, music, captions, transforms and a real-time video export. Projects and imported media persist in this browser profile. Select Audio for Gemini narrators or a consent-verified personal voice. Usage displays provider-reported account windows and a link to the API project dashboard. In Video Studio choose AI Gen to direct and render a real cartoon. Production activity shows timestamped events, cast/render previews, shot decisions, sound placements and the finished MP4. Audio offers all 30 prebuilt Google TTS voices, tone search and a spoken sample. Content Studio uses the built-in v34 workflow. Request ten topics or enter your own, compare three treatments and select one to write the timed script and visual directions. Choose Prepare narration when ready. Generate the voice scene by scene or upload a recording, listen, then continue to Video Studio. Generated scene durations come from the audio samples. Uploaded recordings use estimated scene boundaries. Script changes require renewed narration confirmation. AI Gen has illustrated style choices, camera and lighting controls and up to 1080p output.
@@ -11,7 +14,7 @@ Open Animation Studio and paste a script or finalize one in Content Studio. The 
 For optional narration, open **Generate narration with Gemini**, confirm that the API project has billing disabled, enter the key, and generate the track. Windows protects the saved key for your OS account. Only the speech request uses this key. Final pricing and quota eligibility are controlled by Google.
 
 
-## Your topic or 10 suggestions • v0.14.1
+## Your topic or 10 suggestions • v0.14.2
 
 Choose **May topic ako** to type your own idea. Or choose **AI ang mag-suggest** and click **Suggest 10 topics**. Leave category and theme blank for a mixed list. Pick a numbered card to fill the editable topic. Return to the saved list anytime in the same draft. Only the topic request goes to Codex when you click Suggest. Writing a script is a separate opt-in. The offline story angles use local templates.
 

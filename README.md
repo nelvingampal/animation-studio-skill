@@ -1,5 +1,8 @@
 # Animation Studio Skill
 
+Google narration errors show daily request limits and the advised retry time. Finished scene recordings are cached locally and reused after retries and reloads.
+
+
 Prepare narration after script approval, then continue to Video Studio. Generated speech is measured scene by scene, saved with the project, and used as the timing master. Script changes reopen narration preparation. Uploading an existing recording uses estimated scene boundaries.
 
 
@@ -80,4 +83,4 @@ For a full production, the agent synchronizes your voice, places supplied music 
 
 [10 styles and camera options](animation-studio/references/options.md) · [Production choices](animation-studio/references/creative-brief.md) · [Source studio](https://github.com/nelvingampal/animation-studio)
 
-Version 0.14.1
+Version 0.14.2

@@ -33,6 +33,16 @@ export function voicePanel(p,ui,refresh){
   };
   function busy(val){for(const input of el.querySelectorAll('button,input,select,textarea'))input.disabled=val;}
   const message=q('#voiceMsg'),player=q('#listen');
+  async function speech(text,config){
+    const fingerprint=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify({text,...config}))))).map(n=>n.toString(16).padStart(2,'0')).join('');
+    const key='speech-cache/'+fingerprint;
+    const saved=await media(p.id,key);
+    if(saved)return saved;
+    const blob=await(await api('providers/voice',{free:true,...config,script:text})).blob();
+    await measure(blob);
+    await media(p.id,key,blob);
+    return blob;
+  }
   async function make(preview){
     if(!q('#free').checked)return message.textContent='Verify the API project billing setting first.';
     const lines=p.scenes.map(s=>s.text.trim()).filter(Boolean);if(!preview&&!lines.length)return message.textContent='Write the narration in Content Studio first.';
@@ -41,8 +51,8 @@ export function voicePanel(p,ui,refresh){
     busy(true);
     try{
       if(preview){
-        message.textContent='Requesting '+narrator+' from Google Gemini…';
-        const blob=await (await api('providers/voice',{free:true,...config,script:lines[0]||'May mga kuwentong nagsisimula sa isang simpleng tanong.'})).blob();
+        message.textContent='Loading voice sample · '+narrator+'…';
+        const blob=await speech(lines[0]||'May mga kuwentong nagsisimula sa isang simpleng tanong.',config);
         if(disposed)return;
         const url=URL.createObjectURL(blob);previewUrls.push(url);player.src=url;player.hidden=false;message.textContent='Voice sample ready · '+narrator;
       }else{
@@ -51,7 +61,7 @@ export function voicePanel(p,ui,refresh){
         for(const [i,text] of snapshot.entries()){
           if(disposed)return;
           message.textContent='Generating narration · scene '+(i+1)+' of '+snapshot.length+'…';
-          const blob=await(await api('providers/voice',{free:true,...config,script:text})).blob();
+          const blob=await speech(text,config);
           clips.push(blob);
         }
         if(disposed)return;

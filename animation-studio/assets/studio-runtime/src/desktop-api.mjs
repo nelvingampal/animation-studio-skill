@@ -101,7 +101,7 @@ export function createDesktopApi(root,version){
             res.writeHead(200,{'Content-Type':'audio/wav','Cache-Control':'no-store'});res.end(bytes);
           }else throw Error('Confirm free-tier billing before generating narration.');
         }
-      }catch(e){json(res,400,{error:e.message});}
+      }catch(e){json(res,e.httpStatus||400,{error:e.message,retrySeconds:e.retrySeconds||0});}
       return true;
     }
     if(route.startsWith('/api/content/')){
