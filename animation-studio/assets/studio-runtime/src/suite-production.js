@@ -1,3 +1,4 @@
+import {requireNarration,voiceKey} from './suite-narration.js';
 import {media,save,duration,esc,opts} from './suite-store.js';
 import {styles,directions,cameraMoves} from './catalog.js';
 
@@ -53,11 +54,12 @@ export function createRunMonitor(p,ui){
     if(pending||job?.status==='running')return;
     pending=true;setEnabled();
     try{
+      await requireNarration(p);
       if(!p.scenes.length||p.scenes.some(s=>!s.text.trim())||duration(p)>300)throw Error('Fill every narration line and use up to five minutes per cartoon.');
       const form=new FormData();let end=0;
       const lines=p.scenes.map(s=>{const start=end;end+=s.seconds;return {text:s.text.trim(),start,end,scene:{action:s.visual}};});
-      for(const [key,val] of Object.entries({title:p.title,script:lines.map(l=>l.text).join('\n'),authorTiming:JSON.stringify({lines}),styles:p.runStyle||'low-poly',director:p.runDirector||'google',resolution:p.runQuality||'270',fps:(p.runQuality||'270')==='270'?'12':'24',format:p.format==='16:9'?'horizontal':p.format==='1:1'?'square':'vertical',shadows:'standard',captions:p.captions===false?'off':'on',lighting:p.runLight||'',move:p.runMove||'',target:String(end),reviewCut:p.runReview===false?'off':'on',fxMode:'auto'}))form.set(key,val);
-      for(const kind of ['voice','music']){const file=await media(p.id,kind);if(file)form.append(kind,file,file.name||'Narration.wav');}
+      for(const [key,val] of Object.entries({title:p.title,script:lines.map(l=>l.text).join('\n'),authorTiming:JSON.stringify({lines}),narrationTimed:p.narration.method==='Measured narration per scene'?'on':'off',styles:p.runStyle||'low-poly',director:p.runDirector||'google',resolution:p.runQuality||'270',fps:(p.runQuality||'270')==='270'?'12':'24',format:p.format==='16:9'?'horizontal':p.format==='1:1'?'square':'vertical',shadows:'standard',captions:p.captions===false?'off':'on',lighting:p.runLight||'',move:p.runMove||'',target:String(end),reviewCut:p.runReview===false?'off':'on',fxMode:'auto'}))form.set(key,val);
+      for(const kind of ['voice','music']){const file=await media(p.id,kind==='voice'?voiceKey(p):kind);if(file)form.append(kind,file,file.name||'Narration.wav');}
       const response=await fetch('/api/stories',{method:'POST',headers:{'x-animation-studio':'local'},body:form});
       const data=await response.json();if(!response.ok)throw Error(data.error||'Production could not start.');
       p.productionId=data.id;save(p);

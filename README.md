@@ -1,5 +1,8 @@
 # Animation Studio Skill
 
+Prepare narration after script approval, then continue to Video Studio. Generated speech is measured scene by scene, saved with the project, and used as the timing master. Script changes reopen narration preparation. Uploading an existing recording uses estimated scene boundaries.
+
+
 Content Studio now suggests topics, analyzes your choice and writes a timed script when you select a treatment. Send to Video Studio starts the handoff. AI Gen includes visual style previews, camera moves, lighting and Full HD 1080p cartoon rendering.
 
 
@@ -77,4 +80,4 @@ For a full production, the agent synchronizes your voice, places supplied music 
 
 [10 styles and camera options](animation-studio/references/options.md) · [Production choices](animation-studio/references/creative-brief.md) · [Source studio](https://github.com/nelvingampal/animation-studio)
 
-Version 0.14.0
+Version 0.14.1

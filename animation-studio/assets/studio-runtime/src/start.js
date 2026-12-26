@@ -1,3 +1,4 @@
+import {voiceKey} from './suite-narration.js';
 import {voiceOptions} from './google-voices.js';
 import {soundDesk} from './transfer.js';
 import {styles} from './catalog.js';
@@ -255,7 +256,8 @@ if(new URLSearchParams(location.search).get('from')==='suite'){
     const {media}=await import('./suite-store.js');
     const {key}=JSON.parse(sessionStorage.getItem('studio.handoff'));
     for(const [track,receive] of [['voice',receiveVoice],['music',receiveMusic]]){
-      const blob=await media(key,track);
+      const project=JSON.parse(localStorage.getItem('aiStudio.project.'+key));
+      const blob=await media(key,track==='voice'&&project?voiceKey(project):track);
       if(blob)receive([blob instanceof File?blob:new File([blob],'Narration.wav',{type:blob.type})]);
     }
     get('editScript').href='/src/projects.html#content/'+encodeURIComponent(key);

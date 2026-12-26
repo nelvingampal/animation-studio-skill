@@ -1,3 +1,4 @@
+import {voiceKey,requireNarration} from './suite-narration.js';
 import {productionControls,createRunMonitor} from './suite-production.js';
 import {colors,save,media,stamp,duration,esc,opts} from './suite-store.js';
 import {voicePanel} from './suite-audio.js';
@@ -6,6 +7,7 @@ export function disposeVideo(){cleanup();cleanup=()=>{};}
 export function videoStudio(p,ui){
   const $=id=>document.getElementById(id);
   const app=$('app'),total=()=>duration(p),history=[],future=[],urls=[],images=new Map(),sounds={};
+  let stopAudio=()=>{};
   let t=0,chosen=0,tool='AI Gen',tab='Video',playing=false,last=0,frame=0,disposed=false,recording=false,ctxAudio,destination,recorder,zoom=1;
   const tools=['AI Gen','Media','Script','Audio','Text','Effects'];
   $('actions').innerHTML='<small>'+esc(p.title)+' · Saved</small><button id="undo">Undo</button><button id="redo">Redo</button><select id="shape" aria-label="Aspect ratio">'+opts(['16:9','9:16','1:1'],p.format)+'</select><button id="export" class="primary">Export</button>';
@@ -74,11 +76,12 @@ export function videoStudio(p,ui){
     if(tab==='Speed'){box.innerHTML='<label>Scene length (seconds)<input type="number" min="1" max="300" id="seconds" value="'+s.seconds+'"></label>'; $('seconds').onchange=e=>{if(!e.target.reportValidity())return;checkpoint();s.seconds=+e.target.value;edited();};}
   }
   async function loadImage(s){const b=await media(p.id,'image/'+(s.imageId||s.id));if(!b||disposed)return;const img=new Image();img.src=url(b);await img.decode();if(!disposed){images.set(s.id,img);draw();}}
-  async function loadSound(key){const b=await media(p.id,key);if(disposed)return;sounds[key]?.pause();delete sounds[key];if(b){const a=new Audio(url(b));a.preload='auto';a.volume=key==='music'?.2:1;sounds[key]=a;if(ctxAudio)connectSound(a);}}
+  async function loadSound(key){const b=await media(p.id,key==='voice'?voiceKey(p):key);if(disposed)return;sounds[key]?.pause();delete sounds[key];if(b){const a=new Audio(url(b));a.preload='auto';a.volume=key==='music'?.2:1;sounds[key]=a;if(ctxAudio)connectSound(a);}}
   function connectSound(a){const node=ctxAudio.createMediaElementSource(a);node.connect(ctxAudio.destination);node.connect(destination);}
   function setTool(k){tool=k;refresh();}
   function panel(){
-    if(tool==='Audio'){voicePanel(p,ui,()=>{Promise.all(['voice','music'].map(loadSound)).catch(e=>ui.notice(e.message));refresh();});return;}
+    stopAudio();stopAudio=()=>{};
+    if(tool==='Audio'){stopAudio=voicePanel(p,ui,()=>{Promise.all(['voice','music'].map(loadSound)).catch(e=>ui.notice(e.message));refresh();});return;}
     const s=p.scenes[chosen];
     if(tool==='AI Gen'){left.innerHTML='<h3>AI director</h3><label>Scene direction<textarea id="prompt" placeholder="Describe your scene…">'+esc(s.visual)+'</textarea></label>'+productionControls(p)+'<hr><h3>Scene clips</h3><div class="clips">'+p.scenes.map((s,i)=>'<button data-clip="'+i+'" style="background:'+colors[i%4]+'">Scene '+(i+1)+' · '+stamp(s.seconds)+'</button>').join('')+'</div>';
       run.bind();$('prompt').oninput=e=>{s.visual=e.target.value;saveEdit();};left.querySelectorAll('[data-clip]').forEach(b=>b.onclick=()=>select(+b.dataset.clip));}
@@ -96,7 +99,9 @@ export function videoStudio(p,ui){
   for(const [id,a,b] of [['undo',history,future],['redo',future,history]])$(id).onclick=()=>{if(a.length){b.push(structuredClone(p.scenes));p.scenes=a.pop();edited();}};
   const ready=Promise.all([...p.scenes.filter(s=>s.imageName).map(loadImage),...['voice','music'].map(loadSound)]).catch(err=>ui.notice(err.message));
   $('export').onclick=async()=>{
-    if(recording)return;pause();await ready;
+    if(recording)return;
+    try{await requireNarration(p);}catch(e){ui.notice(e.message);ui.go('narration',p.id);return;}
+    pause();await ready;
     if(!window.MediaRecorder||!canvas.captureStream)return ui.notice('Use Chrome or Edge to export this timeline.');
     try{
       for(const a of Object.values(sounds))if(!Number.isFinite(a.duration))await new Promise((ok,no)=>{a.addEventListener('loadedmetadata',ok,{once:true});a.addEventListener('error',()=>no(Error('An audio file cannot be decoded.')),{once:true});});
@@ -114,5 +119,5 @@ export function videoStudio(p,ui){
     }catch(e){recording=false;$('closeModal').hidden=false;ui.close();ui.notice(e.message);}
   };
   canvasSize();refresh();
-  cleanup=()=>{disposed=true;run.dispose();pause();if(recorder?.state==='recording')recorder.stop();ctxAudio?.close();urls.forEach(URL.revokeObjectURL);};
+  cleanup=()=>{disposed=true;stopAudio();run.dispose();pause();if(recorder?.state==='recording')recorder.stop();ctxAudio?.close();urls.forEach(URL.revokeObjectURL);};
 }

@@ -73,6 +73,7 @@ async function upload(req){
       }));
     }
   }
+  brief.narrationTimed=data.get('narrationTimed')==='on';
   brief.googleDirector=data.get('director')==='google';
   brief.codexReview=data.get('reviewCut')==='on';
   brief.sound=soundBrief(data);
@@ -125,8 +126,8 @@ async function prepare(root,folder,id,{script,files,brief}){
     const intake=await jsonFile(path.join(folder,'intake.json'));
     const timing=await jsonFile(path.join(folder,intake.timing));
     for(const [index,asset] of intake.audioAssets.entries())asset.originalName=audioAssets[index].originalName;
-    return {duration:intake.duration,assets:intake.audioAssets,cues:timing.subtitles,method:timing.method,
-      review:timing.reviewRequired,voice:voice.file.name};
+    return {duration:intake.duration,assets:intake.audioAssets,cues:brief.narrationTimed&&brief.scriptCues?brief.scriptCues:timing.subtitles,method:brief.narrationTimed&&brief.scriptCues?'Measured narration per scene':timing.method,
+      review:brief.narrationTimed&&brief.scriptCues?false:timing.reviewRequired,voice:voice.file.name};
   }
   await mkdir(path.join(folder,'intake'),{recursive:true});
   await copyFile(textFile,path.join(folder,'intake','script.txt'));
